@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Vehicle extends Model
 {
@@ -36,5 +37,20 @@ class Vehicle extends Model
             'next_inspection_due' => 'date',
             'is_archived' => 'boolean',
         ];
+    }
+
+    public function inspections(): HasMany
+    {
+        return $this->hasMany(Inspection::class);
+    }
+
+    public function maintenanceRecords(): HasMany
+    {
+        return $this->hasMany(MaintenanceRecord::class);
+    }
+
+    public function issueReports(): HasMany
+    {
+        return $this->hasMany(IssueReport::class);
     }
 }

@@ -1,0 +1,36 @@
+# Version control and local tooling
+.git
+.gitignore
+.gitattributes
+.github
+.idea
+.vscode
+
+# Installed dependencies are rebuilt inside the image
+node_modules
+vendor
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Local runtime state
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/framework/testing
+bootstrap/cache/*
+!bootstrap/cache/.gitignore
+public/build
+public/hot
+.phpunit.result.cache
+.phpunit.cache
+backups
+
+# Not needed at runtime
+tests
+docs
+docker-compose.yml
+README.md

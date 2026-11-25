@@ -8,6 +8,7 @@ use App\Models\IssueReport;
 use App\Models\Vehicle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -28,8 +29,8 @@ class IssueReportController extends Controller
             ->when(array_key_exists($status, IssueReport::STATUSES), fn ($q) => $q->where('report_status', $status))
             ->when($search !== '', function ($q) use ($search) {
                 $q->where(function ($sub) use ($search) {
-                    $sub->where('title', 'like', "%{$search}%")
-                        ->orWhere('description', 'like', "%{$search}%");
+                    $sub->whereLike('title', "%{$search}%", caseSensitive: false)
+                        ->orWhereLike('description', "%{$search}%", caseSensitive: false);
                 });
             })
             ->orderByDesc('submitted_at')
@@ -67,8 +68,13 @@ class IssueReportController extends Controller
         ]);
 
         $photoPath = null;
+        $photoMime = null;
+        $photoData = null;
         if ($request->hasFile('photo')) {
-            $photoPath = $request->file('photo')->store('issue-photos', 'local');
+            $file = $request->file('photo');
+            $photoPath = $file->store('issue-photos', 'local');
+            $photoMime = $file->getMimeType();
+            $photoData = base64_encode((string) file_get_contents($file->getRealPath()));
         }
 
         $report = IssueReport::create([
@@ -78,6 +84,8 @@ class IssueReportController extends Controller
             'description' => $validated['description'],
             'severity' => $validated['severity'] ?? null,
             'photo_path' => $photoPath,
+            'photo_mime' => $photoMime,
+            'photo_data' => $photoData,
             'report_status' => IssueReport::STATUS_SUBMITTED,
             'submitted_by' => $request->user()->id,
             'submitted_at' => now(),
@@ -108,11 +116,20 @@ class IssueReportController extends Controller
         return view('issue-reports.show', compact('issueReport'));
     }
 
-    public function photo(Request $request, IssueReport $issueReport): StreamedResponse
+    public function photo(Request $request, IssueReport $issueReport): StreamedResponse|Response
     {
         $user = $request->user();
         if (! $user->isOfficer() && $issueReport->submitted_by !== $user->id) {
             abort(403, 'You do not have permission to view this attachment.');
+        }
+
+        // Prefer the database copy: it survives redeploys on hosts without a
+        // persistent disk.
+        if ($issueReport->photo_data) {
+            return response(base64_decode($issueReport->photo_data), 200, [
+                'Content-Type' => $issueReport->photo_mime ?: 'application/octet-stream',
+                'Cache-Control' => 'private, max-age=0, no-store',
+            ]);
         }
 
         if (! $issueReport->photo_path || ! Storage::disk('local')->exists($issueReport->photo_path)) {

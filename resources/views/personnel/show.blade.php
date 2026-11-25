@@ -12,7 +12,7 @@
         <a href="{{ route('personnel.index') }}" class="btn btn-outline-secondary btn-sm">Back</a>
         @if($isOfficer)
             <a href="{{ route('personnel.edit', $personnel) }}" class="btn btn-flame btn-sm">Edit</a>
-            <form method="POST" action="{{ route('personnel.active', $personnel) }}" class="m-0">
+            <form method="POST" action="{{ route('personnel.active', $personnel) }}" class="m-0" data-confirm="{{ $personnel->is_active ? 'Deactivate this personnel record?' : 'Activate this personnel record?' }}">
                 @csrf
                 @method('PATCH')
                 <button type="submit" class="btn btn-outline-danger btn-sm">

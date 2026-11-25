@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
-@section('title', 'Resources & Supplies')
+@section('title', 'Supplies & Inventory')
 
 @section('content')
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <div>
-        <h1 class="h3 fw-bold mb-1">Resources &amp; Supplies</h1>
+        <h1 class="h3 fw-bold mb-1">Supplies &amp; Inventory</h1>
         <p class="text-muted small mb-0">Consumable supplies, current stock balances, and reorder thresholds.</p>
     </div>
     <div class="d-flex gap-2">
@@ -48,6 +48,7 @@
 </form>
 
 <div class="flame-card overflow-hidden">
+    <div class="px-3 py-2 border-bottom text-muted small">{{ $supplies->total() }} supply record(s) found</div>
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
@@ -57,9 +58,7 @@
                     <th>Balance</th>
                     <th>Reorder Threshold</th>
                     <th>Status</th>
-                    @if(auth()->user()->isOfficer())
-                        <th class="text-end">Actions</th>
-                    @endif
+                    <th class="text-end">Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -80,23 +79,23 @@
                                 <span class="badge bg-success-subtle text-success">In Stock</span>
                             @endif
                         </td>
-                        @if(auth()->user()->isOfficer())
-                            <td class="text-end">
-                                <a href="{{ route('supplies.show', $supply) }}" class="btn btn-sm btn-outline-secondary">Stock In/Out</a>
+                        <td class="text-end">
+                            <a href="{{ route('supplies.show', $supply) }}" class="btn btn-sm btn-outline-secondary">Stock In/Out</a>
+                            @if(auth()->user()->isOfficer())
                                 <a href="{{ route('supplies.edit', $supply) }}" class="btn btn-sm btn-outline-primary">Edit</a>
-                                <form method="POST" action="{{ route('supplies.archive', $supply) }}" class="d-inline m-0">
+                                <form method="POST" action="{{ route('supplies.archive', $supply) }}" class="d-inline m-0" data-confirm="{{ $supply->is_archived ? 'Restore this supply?' : 'Archive this supply?' }}">
                                     @csrf
                                     @method('PATCH')
                                     <button type="submit" class="btn btn-sm btn-outline-danger">
                                         {{ $supply->is_archived ? 'Restore' : 'Archive' }}
                                     </button>
                                 </form>
-                            </td>
-                        @endif
+                            @endif
+                        </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="{{ auth()->user()->isOfficer() ? 6 : 5 }}" class="text-center py-4 text-muted">
+                        <td colspan="6" class="text-center py-4 text-muted">
                             @if($search !== '' || $lowOnly || $showArchived)
                                 No supplies match your filter.
                             @else

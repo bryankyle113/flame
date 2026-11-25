@@ -51,7 +51,7 @@
         <div class="col-12 col-lg-5">
             <div class="flame-card p-4">
                 <h2 class="h6 fw-bold mb-3">Update Maintenance Progress</h2>
-                <form method="POST" action="{{ route('maintenance.updateStatus', $maintenance) }}">
+                <form method="POST" action="{{ route('maintenance.updateStatus', $maintenance) }}" data-confirm="Update this maintenance status?">
                     @csrf
                     @method('PATCH')
 

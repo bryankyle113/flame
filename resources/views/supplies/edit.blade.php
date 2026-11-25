@@ -7,7 +7,7 @@
     <div class="col-12 col-lg-7">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h1 class="h3 fw-bold mb-0">Edit Supply: {{ $supply->name }}</h1>
-            <a href="{{ route('supplies.index') }}" class="btn btn-outline-secondary btn-sm">Back to Resources</a>
+            <a href="{{ route('supplies.index') }}" class="btn btn-outline-secondary btn-sm">Back to Supplies</a>
         </div>
 
         <div class="flame-card p-4">

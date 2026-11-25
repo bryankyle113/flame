@@ -27,7 +27,7 @@
     </a>
     <a href="{{ route('supplies.index') }}" class="flame-nav-link {{ request()->routeIs('supplies.*') ? 'active' : '' }}">
         <i class="bi bi-layers"></i>
-        <span>Resources</span>
+        <span>Supplies</span>
     </a>
     <a href="{{ route('issue-reports.index') }}" class="flame-nav-link {{ request()->routeIs('issue-reports.*') ? 'active' : '' }}">
         <i class="bi bi-exclamation-triangle"></i>

@@ -46,6 +46,7 @@
 </form>
 
 <div class="flame-card overflow-hidden">
+    <div class="px-3 py-2 border-bottom text-muted small">{{ $items->total() }} equipment record(s) found</div>
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">

@@ -145,13 +145,30 @@ class InspectionsAndMaintenanceTest extends TestCase
         $this->assertSame('available', $this->vehicle->fresh()->availability_status);
     }
 
-    public function test_personnel_can_view_inspections_and_maintenance_but_cannot_mutate(): void
+    public function test_personnel_can_record_inspections_but_cannot_schedule_or_mutate_maintenance(): void
     {
         $this->actingAs($this->personnel)->get(route('inspections.index'))->assertOk();
         $this->actingAs($this->personnel)->get(route('maintenance.index'))->assertOk();
 
         $this->actingAs($this->personnel)->get(route('inspections.create'))->assertForbidden();
         $this->actingAs($this->personnel)->post(route('inspections.store'), [])->assertForbidden();
+
+        $inspection = Inspection::create([
+            'equipment_id' => $this->equipment->id,
+            'scheduled_date' => '2026-11-25',
+            'recorded_by' => $this->officer->id,
+        ]);
+
+        $this->actingAs($this->personnel)
+            ->patch(route('inspections.record', $inspection), [
+                'inspection_date' => '2026-11-25',
+                'result' => 'passed',
+                'remarks' => 'Recorded by personnel.',
+            ])
+            ->assertRedirect(route('inspections.show', $inspection));
+
+        $this->assertSame('passed', $inspection->fresh()->result);
+
         $this->actingAs($this->personnel)->get(route('maintenance.create'))->assertForbidden();
         $this->actingAs($this->personnel)->post(route('maintenance.store'), [])->assertForbidden();
     }

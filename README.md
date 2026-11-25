@@ -3,8 +3,8 @@
 Integrated Management System for Equipment, Personnel, Vehicles, and Resources of **Gaffud Fire and Rescue Volunteer Brigade**.
 
 ## Stack
-- **Backend:** Laravel 11 (PHP 8.3)
-- **Database:** MySQL 8.0
+- **Backend:** Laravel 12 (PHP 8.3)
+- **Database:** MySQL 8.0 locally; PostgreSQL is also supported (used by the free Render demo)
 - **Frontend & PWA:** Blade, Bootstrap 5, Vite, Web App Manifest + Service Worker (App Shell + Offline Fallback)
 - **Local Environment:** Docker Compose
 
@@ -45,6 +45,16 @@ Integrated Management System for Equipment, Personnel, Vehicles, and Resources o
 Seeded **only** when `APP_ENV=local` or `APP_ENV=testing`:
 - **Officer:** `officer` / `Officer@1234`
 - **Personnel:** `personnel` / `Personnel@1234`
+
+The local seeder also creates realistic demo equipment, vehicles, supplies,
+inspections, maintenance records, issue reports, and activity logs.
+
+## Demo / QA Deployment
+
+For a free, shareable environment for QA and the recorded demo, see
+[`docs/demo-qa.md`](docs/demo-qa.md). It covers the Render Blueprint
+(`render.yaml`), demo credentials, free-tier limits, a QA checklist, and a
+scene-by-scene demo script.
 
 ## Running Tests
 ```bash

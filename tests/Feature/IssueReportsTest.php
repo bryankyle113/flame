@@ -80,6 +80,11 @@ class IssueReportsTest extends TestCase
         $this->assertNotNull($report->photo_path);
         Storage::disk('local')->assertExists($report->photo_path);
 
+        // A database copy keeps the photo available when the disk is ephemeral.
+        $this->assertNotNull($report->photo_data);
+        $this->assertSame('image/jpeg', $report->photo_mime);
+        Storage::disk('local')->delete($report->photo_path);
+
         // Official asset condition must NOT silently change on unverified submission
         $this->assertSame('good', $this->equipment->fresh()->condition_status);
 

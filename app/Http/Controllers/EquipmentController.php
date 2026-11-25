@@ -21,10 +21,10 @@ class EquipmentController extends Controller
             ->where('is_archived', $showArchived)
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($sub) use ($search) {
-                    $sub->where('asset_code', 'like', "%{$search}%")
-                        ->orWhere('name', 'like', "%{$search}%")
-                        ->orWhere('category', 'like', "%{$search}%")
-                        ->orWhere('serial_number', 'like', "%{$search}%");
+                    $sub->whereLike('asset_code', "%{$search}%", caseSensitive: false)
+                        ->orWhereLike('name', "%{$search}%", caseSensitive: false)
+                        ->orWhereLike('category', "%{$search}%", caseSensitive: false)
+                        ->orWhereLike('serial_number', "%{$search}%", caseSensitive: false);
                 });
             })
             ->when(array_key_exists($condition, Equipment::CONDITIONS), function ($query) use ($condition) {
@@ -39,6 +39,12 @@ class EquipmentController extends Controller
 
     public function show(Equipment $equipment): View
     {
+        $equipment->load([
+            'inspections' => fn ($q) => $q->latest('scheduled_date')->limit(10),
+            'maintenanceRecords' => fn ($q) => $q->latest('scheduled_date')->limit(10),
+            'issueReports' => fn ($q) => $q->latest('submitted_at')->limit(10),
+        ]);
+
         return view('equipment.show', compact('equipment'));
     }
 

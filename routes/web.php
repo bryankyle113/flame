@@ -63,14 +63,10 @@ Route::middleware(['auth', 'active.account'])->group(function () {
         Route::get('/supplies/{supply}/edit', [SupplyController::class, 'edit'])->name('supplies.edit');
         Route::put('/supplies/{supply}', [SupplyController::class, 'update'])->name('supplies.update');
         Route::patch('/supplies/{supply}/archive', [SupplyController::class, 'toggleArchive'])->name('supplies.archive');
-        Route::post('/supplies/{supply}/transactions', [SupplyController::class, 'recordTransaction'])->name('supplies.transactions.store');
-
         Route::patch('/issue-reports/{issueReport}/review', [IssueReportController::class, 'review'])->name('issue-reports.review');
 
         Route::get('/inspections/create', [InspectionController::class, 'create'])->name('inspections.create');
         Route::post('/inspections', [InspectionController::class, 'store'])->name('inspections.store');
-        Route::patch('/inspections/{inspection}/record', [InspectionController::class, 'record'])->name('inspections.record');
-
         Route::get('/maintenance/create', [MaintenanceRecordController::class, 'create'])->name('maintenance.create');
         Route::post('/maintenance', [MaintenanceRecordController::class, 'store'])->name('maintenance.store');
         Route::patch('/maintenance/{maintenance}/status', [MaintenanceRecordController::class, 'updateStatus'])->name('maintenance.updateStatus');
@@ -96,9 +92,11 @@ Route::middleware(['auth', 'active.account'])->group(function () {
     Route::get('/supplies', [SupplyController::class, 'index'])->name('supplies.index');
     Route::get('/supplies/transactions', [SupplyController::class, 'transactions'])->name('supplies.transactions');
     Route::get('/supplies/{supply}', [SupplyController::class, 'show'])->name('supplies.show');
+    Route::post('/supplies/{supply}/transactions', [SupplyController::class, 'recordTransaction'])->name('supplies.transactions.store');
 
     Route::get('/inspections', [InspectionController::class, 'index'])->name('inspections.index');
     Route::get('/inspections/{inspection}', [InspectionController::class, 'show'])->name('inspections.show');
+    Route::patch('/inspections/{inspection}/record', [InspectionController::class, 'record'])->name('inspections.record');
 
     Route::get('/maintenance', [MaintenanceRecordController::class, 'index'])->name('maintenance.index');
     Route::get('/maintenance/{maintenance}', [MaintenanceRecordController::class, 'show'])->name('maintenance.show');

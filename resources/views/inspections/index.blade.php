@@ -23,6 +23,7 @@
 </div>
 
 <div class="flame-card overflow-hidden">
+    <div class="px-3 py-2 border-bottom text-muted small">{{ $inspections->total() }} inspection record(s) found</div>
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
@@ -58,7 +59,7 @@
                         </td>
                         <td class="text-end">
                             <a href="{{ route('inspections.show', $inspection) }}" class="btn btn-sm btn-outline-secondary">
-                                {{ ! $inspection->isCompleted() && auth()->user()->isOfficer() ? 'Record' : 'View' }}
+                                {{ ! $inspection->isCompleted() ? 'Record' : 'View' }}
                             </a>
                         </td>
                     </tr>

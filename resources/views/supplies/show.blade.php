@@ -9,7 +9,7 @@
         <h1 class="h3 fw-bold mb-0">{{ $supply->name }}</h1>
     </div>
     <div class="d-flex gap-2">
-        <a href="{{ route('supplies.index') }}" class="btn btn-outline-secondary btn-sm">Back to Resources</a>
+        <a href="{{ route('supplies.index') }}" class="btn btn-outline-secondary btn-sm">Back to Supplies</a>
         @if(auth()->user()->isOfficer())
             <a href="{{ route('supplies.edit', $supply) }}" class="btn btn-outline-primary btn-sm">Edit Details</a>
         @endif
@@ -89,11 +89,10 @@
         </div>
     </div>
 
-    @if(auth()->user()->isOfficer())
-        <div class="col-12 col-lg-5">
-            <div class="flame-card p-4">
+    <div class="col-12 col-lg-5">
+        <div class="flame-card p-4">
                 <h2 class="h6 fw-bold mb-3">Record Stock Transaction</h2>
-                <form method="POST" action="{{ route('supplies.transactions.store', $supply) }}">
+                <form method="POST" action="{{ route('supplies.transactions.store', $supply) }}" data-confirm="Confirm this stock transaction? The inventory balance will change immediately.">
                     @csrf
 
                     <div class="mb-3">
@@ -122,7 +121,6 @@
                     <button type="submit" class="btn btn-flame w-100">Record Transaction</button>
                 </form>
             </div>
-        </div>
-    @endif
+    </div>
 </div>
 @endsection

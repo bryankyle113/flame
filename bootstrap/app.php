@@ -18,6 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'active.account' => EnsureActiveAccount::class,
         ]);
 
+        // Render terminates TLS at its proxy and forwards X-Forwarded-* headers.
+        $middleware->trustProxies(at: '*');
+
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('dashboard'));
     })

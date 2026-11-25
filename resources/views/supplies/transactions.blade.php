@@ -8,7 +8,7 @@
         <h1 class="h3 fw-bold mb-1">Supply Transaction Ledger</h1>
         <p class="text-muted small mb-0">Traceable stock-in and stock-out history across all brigade supplies.</p>
     </div>
-    <a href="{{ route('supplies.index') }}" class="btn btn-outline-secondary btn-sm">Back to Resources</a>
+    <a href="{{ route('supplies.index') }}" class="btn btn-outline-secondary btn-sm">Back to Supplies</a>
 </div>
 
 <div class="row g-3 mb-3">

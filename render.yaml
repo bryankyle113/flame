@@ -1,0 +1,90 @@
+# FLAME — free Render demo / QA deployment
+#
+# This Blueprint provisions:
+#   * a free Docker web service (sleeps after 15 minutes idle)
+#   * a free Render Postgres database (expires 30 days after creation)
+#
+# Uploaded issue photos are stored in the database, so they survive restarts
+# even though free web services have no persistent disk.
+#
+# For a real production deployment, switch the database to a paid plan (or
+# Neon) and set FLAME_SEED_DEMO_DATA=false.
+
+services:
+  - type: web
+    name: flame
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./docker/render/Dockerfile
+    dockerContext: .
+    healthCheckPath: /up
+    autoDeployTrigger: commit
+    envVars:
+      - key: APP_NAME
+        value: FLAME
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_TIMEZONE
+        value: Asia/Manila
+
+      # Generate with: docker compose exec -T app php artisan key:generate --show
+      - key: APP_KEY
+        sync: false
+
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: info
+
+      # Render provides the full PostgreSQL URL. Laravel parses DB_URL and
+      # merges it with the pgsql connection settings in config/database.php.
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        fromDatabase:
+          name: flame-db
+          property: connectionString
+      - key: DB_SSLMODE
+        value: prefer
+
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+
+      # Demo credentials. Change these (and disable demo seeding) before using
+      # this Blueprint for a real deployment.
+      - key: FLAME_INITIAL_OFFICER_USERNAME
+        value: officer
+      - key: FLAME_INITIAL_OFFICER_PASSWORD
+        sync: false
+      - key: FLAME_INITIAL_OFFICER_NAME
+        value: Brigade Duty Officer
+      - key: FLAME_INITIAL_OFFICER_BADGE_NUMBER
+        value: GFR-001
+      - key: FLAME_SEED_DEMO_DATA
+        value: "true"
+      - key: FLAME_DEMO_PERSONNEL_USERNAME
+        value: personnel
+      - key: FLAME_DEMO_PERSONNEL_PASSWORD
+        value: Personnel@1234
+      - key: FLAME_DEMO_PERSONNEL_NAME
+        value: Demo Volunteer Personnel
+      - key: FLAME_DEMO_PERSONNEL_BADGE_NUMBER
+        value: GFR-002
+
+databases:
+  - name: flame-db
+    databaseName: flame
+    user: flame
+    plan: free
+    region: singapore
+    postgresMajorVersion: "16"

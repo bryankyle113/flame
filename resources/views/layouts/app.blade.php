@@ -36,14 +36,14 @@
         {{-- Main Content Area --}}
         <div class="flex-grow-1 d-flex flex-column min-w-0">
             <header class="flame-topbar px-3 px-lg-4 d-flex align-items-center justify-content-between gap-3">
-                <div class="d-flex align-items-center gap-2 flex-grow-1" style="max-width: 460px;">
+                <div class="flame-header-start d-flex align-items-center gap-2 flex-grow-1">
                     <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-controls="mobileSidebar" aria-label="Open menu">
                         <i class="bi bi-list fs-5"></i>
                     </button>
                     <form method="GET" action="{{ route('equipment.index') }}" class="flex-grow-1 d-none d-sm-block">
                         <div class="input-group input-group-sm">
                             <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-search"></i></span>
-                            <input type="search" name="q" class="form-control bg-light border-start-0" placeholder="Search equipment..." value="{{ request()->routeIs('equipment.*') ? request('q') : '' }}">
+                            <input type="search" name="q" class="form-control bg-light border-start-0" placeholder="Search equipment..." aria-label="Search equipment" value="{{ request()->routeIs('equipment.*') ? request('q') : '' }}">
                         </div>
                     </form>
                 </div>
@@ -56,6 +56,11 @@
                         <div class="d-none d-md-block lh-sm">
                             <div class="fw-semibold small">{{ auth()->user()->displayName() }}</div>
                             <div class="text-muted" style="font-size: 0.75rem;">{{ auth()->user()->role->label ?? 'User' }}</div>
+                            @if(auth()->user()->isPersonnel())
+                                <div class="text-muted" style="font-size: 0.68rem;">Field operations: supplies &amp; inspections</div>
+                            @else
+                                <div class="text-muted" style="font-size: 0.68rem;">Administration &amp; approvals</div>
+                            @endif
                         </div>
                     </div>
                 </div>

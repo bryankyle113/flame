@@ -21,10 +21,10 @@ class VehicleController extends Controller
             ->where('is_archived', $showArchived)
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($sub) use ($search) {
-                    $sub->where('unit_code', 'like', "%{$search}%")
-                        ->orWhere('name', 'like', "%{$search}%")
-                        ->orWhere('plate_number', 'like', "%{$search}%")
-                        ->orWhere('vehicle_type', 'like', "%{$search}%");
+                    $sub->whereLike('unit_code', "%{$search}%", caseSensitive: false)
+                        ->orWhereLike('name', "%{$search}%", caseSensitive: false)
+                        ->orWhereLike('plate_number', "%{$search}%", caseSensitive: false)
+                        ->orWhereLike('vehicle_type', "%{$search}%", caseSensitive: false);
                 });
             })
             ->when(array_key_exists($condition, Vehicle::CONDITIONS), function ($query) use ($condition) {
@@ -39,6 +39,12 @@ class VehicleController extends Controller
 
     public function show(Vehicle $vehicle): View
     {
+        $vehicle->load([
+            'inspections' => fn ($q) => $q->latest('scheduled_date')->limit(10),
+            'maintenanceRecords' => fn ($q) => $q->latest('scheduled_date')->limit(10),
+            'issueReports' => fn ($q) => $q->latest('submitted_at')->limit(10),
+        ]);
+
         return view('vehicles.show', compact('vehicle'));
     }
 

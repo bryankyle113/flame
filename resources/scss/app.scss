@@ -15,6 +15,10 @@ body {
     color: #0f172a;
 }
 
+.min-w-0 {
+    min-width: 0 !important;
+}
+
 .flame-shell {
     min-height: 100vh;
     display: flex;
@@ -57,6 +61,15 @@ body {
     background: #ffffff;
     border-bottom: 1px solid var(--flame-border);
     min-height: 64px;
+}
+
+.flame-header-start {
+    min-width: 0;
+    max-width: 460px;
+}
+
+.flame-header-start form {
+    min-width: 0;
 }
 
 .flame-hero-banner {
@@ -127,5 +140,40 @@ body {
 
     body {
         background: #fff !important;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .flame-topbar {
+        min-height: 56px;
+    }
+
+    main {
+        padding-bottom: 5rem;
+    }
+
+    .btn,
+    .form-control,
+    .form-select {
+        min-height: 44px;
+    }
+
+    .btn-sm {
+        min-height: 38px;
+    }
+
+    .table-responsive {
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .flame-card {
+        border-radius: 0.75rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .flame-header-start {
+        flex: 0 0 auto !important;
+        max-width: none;
     }
 }

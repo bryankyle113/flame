@@ -75,11 +75,11 @@
         <div class="flame-card p-3 h-100 d-flex flex-column justify-content-between">
             <div class="d-flex justify-content-between align-items-start mb-3">
                 <span class="flame-kpi-icon"><i class="bi bi-layers"></i></span>
-                <a href="{{ route('supplies.index') }}" class="flame-arrow-btn" aria-label="View resources"><i class="bi bi-arrow-right"></i></a>
+                <a href="{{ route('supplies.index') }}" class="flame-arrow-btn" aria-label="View supplies"><i class="bi bi-arrow-right"></i></a>
             </div>
             <div>
                 <div class="fs-2 fw-bold lh-1 mb-1">{{ $stats['supplies_total'] }}</div>
-                <div class="fw-semibold small">Resources</div>
+                <div class="fw-semibold small">Supplies</div>
             </div>
         </div>
     </div>

@@ -32,6 +32,8 @@ class IssueReport extends Model
         'description',
         'severity',
         'photo_path',
+        'photo_mime',
+        'photo_data',
         'report_status',
         'submitted_by',
         'submitted_at',

@@ -22,9 +22,9 @@ class PersonnelController extends Controller
             ->where('is_active', ! $showInactive)
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($sub) use ($search) {
-                    $sub->where('full_name', 'like', "%{$search}%")
-                        ->orWhere('badge_number', 'like', "%{$search}%")
-                        ->orWhere('rank_or_position', 'like', "%{$search}%");
+                    $sub->whereLike('full_name', "%{$search}%", caseSensitive: false)
+                        ->orWhereLike('badge_number', "%{$search}%", caseSensitive: false)
+                        ->orWhereLike('rank_or_position', "%{$search}%", caseSensitive: false);
                 });
             })
             ->when(array_key_exists($availability, Personnel::AVAILABILITIES), function ($query) use ($availability) {

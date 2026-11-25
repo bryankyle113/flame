@@ -25,10 +25,10 @@ class UserController extends Controller
             ->with(['role', 'personnel'])
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($sub) use ($search) {
-                    $sub->where('username', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%")
+                    $sub->whereLike('username', "%{$search}%", caseSensitive: false)
+                        ->orWhereLike('email', "%{$search}%", caseSensitive: false)
                         ->orWhereHas('personnel', function ($p) use ($search) {
-                            $p->where('full_name', 'like', "%{$search}%");
+                            $p->whereLike('full_name', "%{$search}%", caseSensitive: false);
                         });
                 });
             })

@@ -71,7 +71,7 @@
         <div class="col-12 col-lg-5">
             <div class="flame-card p-4">
                 <h2 class="h6 fw-bold mb-3">Officer Review</h2>
-                <form method="POST" action="{{ route('issue-reports.review', $issueReport) }}">
+                <form method="POST" action="{{ route('issue-reports.review', $issueReport) }}" data-confirm="Save this issue report decision?">
                     @csrf
                     @method('PATCH')
 

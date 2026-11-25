@@ -24,8 +24,8 @@ class SupplyController extends Controller
             ->where('is_archived', $showArchived)
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($sub) use ($search) {
-                    $sub->where('name', 'like', "%{$search}%")
-                        ->orWhere('category', 'like', "%{$search}%");
+                    $sub->whereLike('name', "%{$search}%", caseSensitive: false)
+                        ->orWhereLike('category', "%{$search}%", caseSensitive: false);
                 });
             })
             ->when($lowOnly, function ($query) {

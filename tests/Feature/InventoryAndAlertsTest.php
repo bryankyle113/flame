@@ -96,14 +96,16 @@ class InventoryAndAlertsTest extends TestCase
         $this->assertSame(4, $supply->fresh()->current_balance);
         $this->assertDatabaseCount('supply_transactions', 2);
 
-        // Personnel cannot record stock transactions
+        // Personnel can record operational stock transactions
         $this->actingAs($this->personnel)
             ->post(route('supplies.transactions.store', $supply), [
                 'transaction_type' => 'stock_in',
                 'quantity' => 1,
                 'transaction_date' => '2026-11-25',
             ])
-            ->assertForbidden();
+            ->assertRedirect(route('supplies.show', $supply));
+
+        $this->assertSame(5, $supply->fresh()->current_balance);
     }
 
     public function test_tc07_dashboard_displays_low_stock_and_overdue_inspection_alerts(): void

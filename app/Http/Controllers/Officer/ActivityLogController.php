@@ -19,8 +19,8 @@ class ActivityLogController extends Controller
             ->with('user')
             ->when($search !== '', function ($q) use ($search) {
                 $q->where(function ($sub) use ($search) {
-                    $sub->where('action', 'like', "%{$search}%")
-                        ->orWhere('description', 'like', "%{$search}%");
+                    $sub->whereLike('action', "%{$search}%", caseSensitive: false)
+                        ->orWhereLike('description', "%{$search}%", caseSensitive: false);
                 });
             })
             ->when($from !== '', fn ($q) => $q->whereDate('created_at', '>=', $from))
