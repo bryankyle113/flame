@@ -1,0 +1,65 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: flame_app
+    working_dir: /var/www/html
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - flame_net
+
+  web:
+    image: nginx:1.27-alpine
+    container_name: flame_web
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+    networks:
+      - flame_net
+
+  db:
+    image: mysql:8.0
+    container_name: flame_db
+    environment:
+      MYSQL_DATABASE: flame
+      MYSQL_USER: flame_user
+      MYSQL_PASSWORD: flame_secret
+      MYSQL_ROOT_PASSWORD: root_secret
+    ports:
+      - "3306:3306"
+    volumes:
+      - flame_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "flame_user", "-pflame_secret"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - flame_net
+
+  node:
+    image: node:20-alpine
+    container_name: flame_node
+    working_dir: /var/www/html
+    volumes:
+      - ./:/var/www/html
+    profiles:
+      - tools
+    networks:
+      - flame_net
+
+volumes:
+  flame_db_data:
+
+networks:
+  flame_net:
+    driver: bridge

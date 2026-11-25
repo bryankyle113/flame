@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#b91c1c">
+    <title>Offline — FLAME</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 1.5rem;
+        }
+        .card {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 2rem;
+            max-width: 420px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        h1 { color: #b91c1c; font-size: 1.5rem; margin-top: 0; }
+        p { line-height: 1.5; color: #475569; }
+        button {
+            background: #b91c1c;
+            color: #fff;
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.65rem 1.25rem;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>You are currently offline</h1>
+        <p>FLAME requires a connection to the brigade server to load live records and submit reports.</p>
+        <p>Please check your Wi-Fi or mobile data and try again.</p>
+        <button type="button" onclick="window.location.reload()">Retry Connection</button>
+    </div>
+</body>
+</html>

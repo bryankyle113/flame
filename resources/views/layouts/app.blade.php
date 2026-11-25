@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#b91c1c">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>@yield('title', 'FLAME') — Gaffud Fire &amp; Rescue</title>
+
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/icons/icon-192.png">
+
+    @vite(['resources/scss/app.scss', 'resources/js/app.js'])
+</head>
+<body>
+@auth
+    <div class="flame-shell">
+        {{-- Desktop Sidebar --}}
+        <aside class="flame-sidebar d-none d-lg-flex p-3">
+            @include('layouts.partials.sidebar-nav')
+        </aside>
+
+        {{-- Mobile Offcanvas Sidebar --}}
+        <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel" style="width: 260px;">
+            <div class="offcanvas-header border-bottom">
+                <span class="fw-bold text-danger d-flex align-items-center gap-2" id="mobileSidebarLabel">
+                    <i class="bi bi-fire"></i> FLAME
+                </span>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            </div>
+            <div class="offcanvas-body d-flex flex-column p-3">
+                @include('layouts.partials.sidebar-nav')
+            </div>
+        </div>
+
+        {{-- Main Content Area --}}
+        <div class="flex-grow-1 d-flex flex-column min-w-0">
+            <header class="flame-topbar px-3 px-lg-4 d-flex align-items-center justify-content-between gap-3">
+                <div class="d-flex align-items-center gap-2 flex-grow-1" style="max-width: 460px;">
+                    <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-controls="mobileSidebar" aria-label="Open menu">
+                        <i class="bi bi-list fs-5"></i>
+                    </button>
+                    <form method="GET" action="{{ route('equipment.index') }}" class="flex-grow-1 d-none d-sm-block">
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                            <input type="search" name="q" class="form-control bg-light border-start-0" placeholder="Search equipment..." value="{{ request()->routeIs('equipment.*') ? request('q') : '' }}">
+                        </div>
+                    </form>
+                </div>
+
+                <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="rounded-circle bg-danger-subtle text-danger fw-bold d-flex align-items-center justify-content-center" style="width: 36px; height: 36px; font-size: 0.85rem;">
+                            {{ strtoupper(substr(auth()->user()->displayName(), 0, 2)) }}
+                        </div>
+                        <div class="d-none d-md-block lh-sm">
+                            <div class="fw-semibold small">{{ auth()->user()->displayName() }}</div>
+                            <div class="text-muted" style="font-size: 0.75rem;">{{ auth()->user()->role->label ?? 'User' }}</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="p-3 p-lg-4 flex-grow-1">
+                @if(session('status'))
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        {{ session('status') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                @endif
+
+                @if($errors->any())
+                    <div class="alert alert-danger" role="alert">
+                        <div class="fw-semibold mb-1">Please check the following:</div>
+                        <ul class="mb-0 ps-3">
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                @yield('content')
+            </main>
+
+            <footer class="bg-white border-top py-2 px-4 text-muted small d-flex justify-content-between">
+                <span>FLAME &mdash; Gaffud Fire and Rescue Volunteer Brigade</span>
+                <span>v1.0</span>
+            </footer>
+        </div>
+    </div>
+@else
+    <main class="container py-4 min-vh-100 d-flex flex-column justify-content-center">
+        @if(session('status'))
+            <div class="alert alert-success alert-dismissible fade show mx-auto" style="max-width: 420px; width: 100%;" role="alert">
+                {{ session('status') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
+
+        @if($errors->any())
+            <div class="alert alert-danger mx-auto" style="max-width: 420px; width: 100%;" role="alert">
+                <ul class="mb-0 ps-3">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        @yield('content')
+    </main>
+@endauth
+</body>
+</html>
