@@ -15,6 +15,8 @@
 <body>
 @auth
     <div class="flame-shell">
+        @php($unreadNotificationCount = \App\Models\InAppNotification::where('user_id', auth()->id())->whereNull('read_at')->count())
+
         {{-- Desktop Sidebar --}}
         <aside class="flame-sidebar d-none d-lg-flex p-3">
             @include('layouts.partials.sidebar-nav')
@@ -62,6 +64,14 @@
                         </button>
                     </div>
                 </form>
+
+                <a href="{{ route('notifications.index') }}" class="btn btn-outline-secondary btn-sm flame-notifications-link" aria-label="Notifications, {{ $unreadNotificationCount }} unread">
+                    <i class="bi bi-bell" aria-hidden="true"></i>
+                    <span class="d-none d-md-inline">Notifications</span>
+                    @if($unreadNotificationCount > 0)
+                        <span class="badge rounded-pill bg-danger">{{ $unreadNotificationCount > 99 ? '99+' : $unreadNotificationCount }}</span>
+                    @endif
+                </a>
 
                 <div class="flame-header-profile d-flex align-items-center gap-3">
                     <div class="d-flex align-items-center gap-2">

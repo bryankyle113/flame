@@ -17,39 +17,38 @@
     {{-- Station readiness summary --}}
     <div class="flame-hero-banner officer-priority-card {{ $totalFlags > 0 ? 'has-attention' : 'all-clear' }} p-4 mb-4">
         <div class="row align-items-center g-3">
-            <div class="col-12 col-md-7">
+            <div class="col-12">
                 <div class="small officer-priority-label mb-2">
                     <span class="officer-status-dot {{ $totalFlags > 0 ? 'is-urgent' : 'is-clear' }}" aria-hidden="true"></span>
                     Record status
                 </div>
                 <h2 class="h4 fw-semibold mb-2 officer-priority-title">
                     @if($totalFlags === 0)
-                        No tracked records need attention
+                        No open alerts need attention
                     @elseif($totalFlags === 1)
-                        1 record needs attention
+                        1 open alert needs attention
                     @else
-                        {{ $totalFlags }} records need attention
+                        {{ $totalFlags }} open alerts need attention
                     @endif
                 </h2>
-                <p class="small officer-priority-note mb-0">
-                    {{ $stats['overdue_inspections'] }} {{ \Illuminate\Support\Str::plural('overdue inspection', $stats['overdue_inspections']) }} ·
-                    {{ $stats['supplies_low'] }} {{ \Illuminate\Support\Str::plural('low-stock supply', $stats['supplies_low']) }} ·
-                    {{ $stats['pending_issues'] }} {{ \Illuminate\Support\Str::plural('pending issue report', $stats['pending_issues']) }}. Based on FLAME records only.
-                </p>
-            </div>
-            <div class="col-12 col-md-5 text-md-end officer-review-queue">
-                <div class="small officer-priority-label">Pending issue reports</div>
-                <div class="display-6 fw-semibold lh-1 my-2 officer-pending-count">{{ $stats['pending_issues'] }}</div>
-                <a href="{{ route('issue-reports.index') }}" class="small text-decoration-none fw-semibold officer-review-link">
-                    Review issue reports <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
-                </a>
+                <div class="d-flex flex-wrap gap-2" role="group" aria-label="Open alert breakdown">
+                    <a href="{{ route('inspections.index', ['filter' => 'overdue']) }}" class="officer-status-chip is-danger">
+                        {{ $stats['overdue_inspections'] }} {{ \Illuminate\Support\Str::plural('overdue inspection', $stats['overdue_inspections']) }}
+                    </a>
+                    <a href="{{ route('supplies.index', ['low_stock' => 1]) }}" class="officer-status-chip is-warning">
+                        {{ $stats['supplies_low'] }} {{ \Illuminate\Support\Str::plural('low-stock supply', $stats['supplies_low']) }}
+                    </a>
+                    <a href="{{ route('issue-reports.index') }}" class="officer-status-chip is-info">
+                        {{ $stats['pending_issues'] }} {{ \Illuminate\Support\Str::plural('pending issue report', $stats['pending_issues']) }}
+                    </a>
+                </div>
             </div>
         </div>
     </div>
 
     {{-- 4 KPI Cards --}}
     <div class="row g-3 mb-4">
-        <div class="col-12 col-sm-6 col-xl-3">
+        <div class="col-6 col-xl-3">
             <div class="flame-card p-3 h-100 d-flex flex-column justify-content-between">
                 <div class="d-flex justify-content-between align-items-start mb-3">
                     <span class="flame-kpi-icon officer-card-icon-legacy" aria-hidden="true"><i class="bi bi-box-seam"></i></span>
@@ -65,7 +64,7 @@
             </div>
         </div>
 
-        <div class="col-12 col-sm-6 col-xl-3">
+        <div class="col-6 col-xl-3">
             <div class="flame-card p-3 h-100 d-flex flex-column justify-content-between">
                 <div class="d-flex justify-content-between align-items-start mb-3">
                     <span class="flame-kpi-icon officer-card-icon-legacy" aria-hidden="true"><i class="bi bi-people"></i></span>
@@ -81,7 +80,7 @@
             </div>
         </div>
 
-        <div class="col-12 col-sm-6 col-xl-3">
+        <div class="col-6 col-xl-3">
             <div class="flame-card p-3 h-100 d-flex flex-column justify-content-between">
                 <div class="d-flex justify-content-between align-items-start mb-3">
                     <span class="flame-kpi-icon officer-card-icon-legacy" aria-hidden="true"><i class="bi bi-truck"></i></span>
@@ -97,7 +96,7 @@
             </div>
         </div>
 
-        <div class="col-12 col-sm-6 col-xl-3">
+        <div class="col-6 col-xl-3">
             <div class="flame-card p-3 h-100 d-flex flex-column justify-content-between">
                 <div class="d-flex justify-content-between align-items-start mb-3">
                     <span class="flame-kpi-icon officer-card-icon-legacy" aria-hidden="true"><i class="bi bi-layers"></i></span>

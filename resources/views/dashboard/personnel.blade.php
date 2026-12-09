@@ -35,7 +35,7 @@
 </div>
 
 <div class="row g-3 mb-4">
-    <div class="col-12 col-sm-6 col-xl-3">
+    <div class="col-6 col-xl-3">
         <div class="flame-card p-3 h-100 d-flex flex-column justify-content-between">
             <div class="d-flex justify-content-between align-items-start mb-3">
                 <span class="flame-kpi-icon"><i class="bi bi-box-seam"></i></span>
@@ -47,7 +47,7 @@
             </div>
         </div>
     </div>
-    <div class="col-12 col-sm-6 col-xl-3">
+    <div class="col-6 col-xl-3">
         <div class="flame-card p-3 h-100 d-flex flex-column justify-content-between">
             <div class="d-flex justify-content-between align-items-start mb-3">
                 <span class="flame-kpi-icon"><i class="bi bi-people"></i></span>
@@ -59,7 +59,7 @@
             </div>
         </div>
     </div>
-    <div class="col-12 col-sm-6 col-xl-3">
+    <div class="col-6 col-xl-3">
         <div class="flame-card p-3 h-100 d-flex flex-column justify-content-between">
             <div class="d-flex justify-content-between align-items-start mb-3">
                 <span class="flame-kpi-icon"><i class="bi bi-truck"></i></span>
@@ -71,7 +71,7 @@
             </div>
         </div>
     </div>
-    <div class="col-12 col-sm-6 col-xl-3">
+    <div class="col-6 col-xl-3">
         <div class="flame-card p-3 h-100 d-flex flex-column justify-content-between">
             <div class="d-flex justify-content-between align-items-start mb-3">
                 <span class="flame-kpi-icon"><i class="bi bi-layers"></i></span>
@@ -140,12 +140,12 @@
         <a href="{{ route('issue-reports.index') }}" class="small text-danger text-decoration-none fw-semibold">View All</a>
     </div>
     @forelse($myReports as $report)
-        <a href="{{ route('issue-reports.show', $report) }}" class="d-flex justify-content-between align-items-center text-decoration-none text-dark py-2 border-bottom">
-            <div>
-                <div class="fw-semibold small">{{ $report->title }}</div>
+        <a href="{{ route('issue-reports.show', $report) }}" class="d-flex justify-content-between align-items-center gap-2 text-decoration-none text-dark py-2 border-bottom">
+            <div class="min-w-0">
+                <div class="fw-semibold small text-break">{{ $report->title }}</div>
                 <div class="text-muted" style="font-size: 0.75rem;">{{ $report->assetLabel() }}</div>
             </div>
-            <span class="badge bg-secondary-subtle text-secondary">{{ \App\Models\IssueReport::STATUSES[$report->report_status] ?? $report->report_status }}</span>
+            <span class="badge bg-secondary-subtle text-secondary flex-shrink-0">{{ \App\Models\IssueReport::STATUSES[$report->report_status] ?? $report->report_status }}</span>
         </a>
     @empty
         <div class="text-muted small py-2">You haven't submitted any issue reports yet.</div>

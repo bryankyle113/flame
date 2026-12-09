@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EquipmentController;
+use App\Http\Controllers\InAppNotificationController;
 use App\Http\Controllers\InspectionController;
 use App\Http\Controllers\IssueReportController;
 use App\Http\Controllers\MaintenanceRecordController;
@@ -31,6 +32,8 @@ Route::middleware(['auth', 'active.account'])->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/search', [SearchController::class, 'index'])->name('search.index');
+    Route::get('/notifications', [InAppNotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/{notification}/read', [InAppNotificationController::class, 'markRead'])->name('notifications.read');
 
     // Officer-only management routes (registered before {id} show routes)
     Route::middleware('role:'.Role::OFFICER)->group(function () {

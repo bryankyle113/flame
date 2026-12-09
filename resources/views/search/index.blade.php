@@ -48,7 +48,7 @@
                                                 @endif
                                             </span>
                                             @if($item['status'])
-                                                <span class="badge bg-secondary-subtle text-secondary flex-shrink-0">{{ $item['status'] }}</span>
+                                                <span class="badge bg-secondary-subtle text-secondary flex-shrink-0 search-result-status">{{ $item['status'] }}</span>
                                             @endif
                                         </a>
                                     </li>
