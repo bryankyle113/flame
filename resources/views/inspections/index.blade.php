@@ -15,7 +15,7 @@
     @endif
 </div>
 
-<div class="btn-group mb-3" role="group" aria-label="Inspection filters">
+<div class="btn-group inspection-filter-group mb-3" role="group" aria-label="Inspection filters">
     <a href="{{ route('inspections.index', ['filter' => 'pending']) }}" class="btn btn-sm {{ $filter === 'pending' ? 'btn-danger' : 'btn-outline-secondary' }}">Pending</a>
     <a href="{{ route('inspections.index', ['filter' => 'overdue']) }}" class="btn btn-sm {{ $filter === 'overdue' ? 'btn-danger' : 'btn-outline-secondary' }}">Overdue</a>
     <a href="{{ route('inspections.index', ['filter' => 'completed']) }}" class="btn btn-sm {{ $filter === 'completed' ? 'btn-danger' : 'btn-outline-secondary' }}">Completed</a>

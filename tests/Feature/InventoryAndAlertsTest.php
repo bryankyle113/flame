@@ -204,7 +204,7 @@ class InventoryAndAlertsTest extends TestCase
 
         $response = $this->actingAs($this->officer)->get(route('dashboard'));
         $response->assertOk()
-            ->assertSee('6 records need attention')
+            ->assertSee('6 open alerts need attention')
             ->assertSee('1 overdue inspection')
             ->assertSee('1 low-stock supply')
             ->assertSee('4 pending issue reports')
