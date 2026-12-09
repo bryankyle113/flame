@@ -79,27 +79,35 @@
             </div>
         </div>
 
-        <div class="col-6 col-xl-3">
-            <div class="flame-card officer-kpi-card p-3 h-100">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span class="flame-kpi-icon" aria-hidden="true"><i class="bi bi-truck"></i></span>
-                    <a href="{{ route('vehicles.index') }}" class="flame-arrow-btn" aria-label="View vehicles"><i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="flame-card p-3 h-100 d-flex flex-column justify-content-between">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <span class="flame-kpi-icon officer-card-icon-legacy" aria-hidden="true"><i class="bi bi-truck"></i></span>
+                    <a href="{{ route('vehicles.index') }}" class="flame-arrow-btn officer-kpi-arrow-legacy" aria-label="View vehicles"><i class="bi bi-arrow-right" aria-hidden="true"></i></a>
                 </div>
-                <div class="fs-2 fw-semibold lh-1 mb-1 officer-kpi-value">{{ $stats['vehicles_total'] }}</div>
-                <div class="fw-semibold small">Vehicles</div>
-                <div class="text-muted officer-kpi-note">Available: {{ $stats['vehicles_available'] }}</div>
+                <div>
+                    <div class="fs-2 fw-bold lh-1 mb-1">{{ $stats['vehicles_total'] }}</div>
+                    <div class="fw-semibold small">Vehicles</div>
+                    <div class="text-muted" style="font-size: 0.78rem;">
+                        Available: {{ $stats['vehicles_available'] }}
+                    </div>
+                </div>
             </div>
         </div>
 
-        <div class="col-6 col-xl-3">
-            <div class="flame-card officer-kpi-card p-3 h-100">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span class="flame-kpi-icon" aria-hidden="true"><i class="bi bi-layers"></i></span>
-                    <a href="{{ route('supplies.index') }}" class="flame-arrow-btn" aria-label="View supplies"><i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="flame-card p-3 h-100 d-flex flex-column justify-content-between">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <span class="flame-kpi-icon officer-card-icon-legacy" aria-hidden="true"><i class="bi bi-layers"></i></span>
+                    <a href="{{ route('supplies.index') }}" class="flame-arrow-btn officer-kpi-arrow-legacy" aria-label="View supplies"><i class="bi bi-arrow-right" aria-hidden="true"></i></a>
                 </div>
-                <div class="fs-2 fw-semibold lh-1 mb-1 officer-kpi-value">{{ $stats['supplies_total'] }}</div>
-                <div class="fw-semibold small">Supplies</div>
-                <div class="text-muted officer-kpi-note">Low stock: {{ $stats['supplies_low'] }}</div>
+                <div>
+                    <div class="fs-2 fw-bold lh-1 mb-1">{{ $stats['supplies_total'] }}</div>
+                    <div class="fw-semibold small">Supplies</div>
+                    <div class="text-muted" style="font-size: 0.78rem;">
+                        Low stock: {{ $stats['supplies_low'] }}
+                    </div>
+                </div>
             </div>
         </div>
     </div>
