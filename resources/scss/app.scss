@@ -76,6 +76,11 @@ body {
 .flame-header-search {
     min-width: 0;
     max-width: 460px;
+    margin-right: auto;
+}
+
+.flame-header-end {
+    flex: 0 0 auto;
 }
 
 .flame-header-search .form-control {
@@ -592,6 +597,7 @@ body {
         display: none;
         flex: 0 0 100%;
         max-width: none;
+        margin-right: 0;
         order: 3;
     }
 
@@ -601,6 +607,10 @@ body {
 
     .flame-header-profile {
         flex: 0 0 auto;
+    }
+
+    .flame-header-end {
+        margin-left: auto;
     }
 
     .flame-notifications-link {

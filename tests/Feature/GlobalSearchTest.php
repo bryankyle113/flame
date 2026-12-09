@@ -166,7 +166,7 @@ class GlobalSearchTest extends TestCase
 
     public function test_mobile_header_search_is_compact_and_accessible(): void
     {
-        $this->actingAs($this->personnel)
+        $response = $this->actingAs($this->personnel)
             ->get(route('dashboard'))
             ->assertOk()
             ->assertSee('action="'.route('search.index').'"', false)
@@ -175,8 +175,16 @@ class GlobalSearchTest extends TestCase
             ->assertSee('aria-expanded="false"', false)
             ->assertSee('aria-label="Open search"', false)
             ->assertSee('aria-label="Search all FLAME records"', false)
+            ->assertSee('class="flame-header-end d-flex align-items-center gap-2"', false)
+            ->assertSee('class="d-none d-lg-inline">Notifications</span>', false)
             ->assertSee('Search FLAME...')
             ->assertSee('type="submit"', false);
+
+        $html = $response->getContent();
+        $this->assertLessThan(
+            strpos($html, 'class="flame-header-end d-flex align-items-center gap-2"'),
+            strpos($html, 'id="flameGlobalSearch"')
+        );
     }
 
     public function test_mobile_header_search_stays_open_on_search_results(): void
