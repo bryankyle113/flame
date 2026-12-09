@@ -30,8 +30,14 @@ class DashboardController extends Controller
             ->orderBy('current_balance')
             ->get();
 
-        $pendingIssues = IssueReport::with(['equipment', 'vehicle', 'submitter'])
-            ->whereIn('report_status', [IssueReport::STATUS_SUBMITTED, IssueReport::STATUS_UNDER_REVIEW])
+        $pendingIssuesQuery = IssueReport::with(['equipment', 'vehicle', 'submitter'])
+            ->whereIn('report_status', [IssueReport::STATUS_SUBMITTED, IssueReport::STATUS_UNDER_REVIEW]);
+
+        if (! $user->isOfficer()) {
+            $pendingIssuesQuery->where('submitted_by', $user->id);
+        }
+
+        $pendingIssues = $pendingIssuesQuery
             ->orderByDesc('submitted_at')
             ->get();
 
@@ -73,45 +79,73 @@ class DashboardController extends Controller
             : 1;
         $stats['readiness_percent'] = (int) round((($equipmentRatio + $vehicleRatio) / 2) * 100);
 
-        $alerts = collect();
-
-        foreach ($overdueInspections->take(5) as $insp) {
-            $alerts->push([
+        $alertGroups = collect([
+            [
+                'title' => 'Overdue inspections',
                 'level' => 'danger',
-                'icon' => 'bi-exclamation-triangle',
-                'title' => 'Overdue Inspection: '.$insp->assetLabel(),
-                'subtitle' => 'Scheduled for '.$insp->scheduled_date->format('M d, Y'),
-                'url' => route('inspections.show', $insp),
-            ]);
-        }
-
-        foreach ($lowStockSupplies->take(5) as $sup) {
-            $alerts->push([
+                'icon' => 'bi-calendar-x',
+                'count' => $overdueInspections->count(),
+                'view_url' => route('inspections.index', ['filter' => 'pending']),
+                'items' => $overdueInspections->take(3)->map(fn (Inspection $inspection) => [
+                    'title' => $inspection->assetLabel(),
+                    'subtitle' => 'Scheduled for '.$inspection->scheduled_date->format('M d, Y'),
+                    'url' => route('inspections.show', $inspection),
+                ])->all(),
+            ],
+            [
+                'title' => 'Low-stock supplies',
                 'level' => 'warning',
                 'icon' => 'bi-layers',
-                'title' => 'Low Stock: '.$sup->name,
-                'subtitle' => "Balance {$sup->current_balance} {$sup->unit} (threshold: {$sup->reorder_threshold})",
-                'url' => route('supplies.show', $sup),
-            ]);
-        }
-
-        foreach ($pendingIssues->take(5) as $issue) {
-            $alerts->push([
+                'count' => $lowStockSupplies->count(),
+                'view_url' => route('supplies.index'),
+                'items' => $lowStockSupplies->take(3)->map(fn (Supply $supply) => [
+                    'title' => $supply->name,
+                    'subtitle' => "Balance {$supply->current_balance} {$supply->unit} (threshold: {$supply->reorder_threshold})",
+                    'url' => route('supplies.show', $supply),
+                ])->all(),
+            ],
+            [
+                'title' => 'Pending issue reports',
                 'level' => 'info',
                 'icon' => 'bi-flag',
-                'title' => 'Pending Issue: '.$issue->title,
-                'subtitle' => $issue->assetLabel().' • '.$issue->submitted_at->diffForHumans(),
-                'url' => route('issue-reports.show', $issue),
-            ]);
+                'count' => $pendingIssues->count(),
+                'view_url' => route('issue-reports.index'),
+                'items' => $pendingIssues->take(3)->map(fn (IssueReport $issue) => [
+                    'title' => $issue->title,
+                    'subtitle' => $issue->assetLabel().' • '.$issue->submitted_at->diffForHumans(),
+                    'url' => route('issue-reports.show', $issue),
+                ])->all(),
+            ],
+        ])->filter(fn (array $group) => $group['count'] > 0)->values();
+
+        $upcomingSchedule = $upcomingInspections->map(fn (Inspection $inspection) => [
+            'scheduled_date' => $inspection->scheduled_date,
+            'type' => 'Inspection',
+            'title' => $inspection->assetLabel(),
+            'subtitle' => 'Scheduled inspection',
+            'url' => route('inspections.show', $inspection),
+        ]);
+
+        if ($user->isOfficer()) {
+            $upcomingSchedule = $upcomingSchedule->concat($upcomingMaintenance->map(fn (MaintenanceRecord $maintenance) => [
+                'scheduled_date' => $maintenance->scheduled_date,
+                'type' => 'Maintenance',
+                'title' => $maintenance->assetLabel(),
+                'subtitle' => ucfirst($maintenance->maintenance_type).' • '.ucfirst(str_replace('_', ' ', $maintenance->status)),
+                'url' => route('maintenance.show', $maintenance),
+            ]));
         }
+
+        $upcomingSchedule = $upcomingSchedule
+            ->sortBy(fn (array $item) => $item['scheduled_date']->format('Y-m-d').'|'.$item['title'])
+            ->groupBy(fn (array $item) => $item['scheduled_date']->format('Y-m-d'));
 
         if ($user->isOfficer()) {
             return view('dashboard.officer', compact(
                 'user',
                 'stats',
-                'alerts',
-                'upcomingInspections',
-                'upcomingMaintenance'
+                'alertGroups',
+                'upcomingSchedule'
             ));
         }
 
@@ -124,9 +158,9 @@ class DashboardController extends Controller
         return view('dashboard.personnel', compact(
             'user',
             'stats',
-            'alerts',
+            'alertGroups',
             'myReports',
-            'upcomingInspections'
+            'upcomingSchedule'
         ));
     }
 }

@@ -85,55 +85,52 @@
     </div>
 </div>
 
+<h2 class="h6 fw-bold mb-3">Quick Access</h2>
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <a href="{{ route('issue-reports.create') }}" class="flame-card p-3 d-flex align-items-center justify-content-between text-decoration-none text-dark">
+            <div class="d-flex align-items-center gap-3">
+                <span class="flame-kpi-icon"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></span>
+                <span class="fw-semibold small">Report Issue</span>
+            </div>
+            <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
+        </a>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <a href="{{ route('equipment.index') }}" class="flame-card p-3 d-flex align-items-center justify-content-between text-decoration-none text-dark">
+            <div class="d-flex align-items-center gap-3">
+                <span class="flame-kpi-icon"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
+                <span class="fw-semibold small">View Equipment</span>
+            </div>
+            <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
+        </a>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <a href="{{ route('vehicles.index') }}" class="flame-card p-3 d-flex align-items-center justify-content-between text-decoration-none text-dark">
+            <div class="d-flex align-items-center gap-3">
+                <span class="flame-kpi-icon"><i class="bi bi-truck" aria-hidden="true"></i></span>
+                <span class="fw-semibold small">View Vehicles</span>
+            </div>
+            <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
+        </a>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <a href="{{ route('inspections.index') }}" class="flame-card p-3 d-flex align-items-center justify-content-between text-decoration-none text-dark">
+            <div class="d-flex align-items-center gap-3">
+                <span class="flame-kpi-icon"><i class="bi bi-clipboard-check" aria-hidden="true"></i></span>
+                <span class="fw-semibold small">Inspections</span>
+            </div>
+            <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
+        </a>
+    </div>
+</div>
+
 <div class="row g-3 mb-4">
     <div class="col-12 col-lg-7">
-        <div class="flame-card p-4 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h2 class="h6 fw-bold mb-0">Recent Alerts &amp; Notifications</h2>
-                <span class="badge bg-danger-subtle text-danger">{{ $alerts->count() }} active</span>
-            </div>
-            @forelse($alerts as $alert)
-                <a href="{{ $alert['url'] }}" class="d-flex align-items-start gap-3 text-decoration-none text-dark py-2 border-bottom">
-                    @php
-                        $bg = match($alert['level']) {
-                            'danger' => 'bg-danger-subtle text-danger',
-                            'warning' => 'bg-warning-subtle text-warning-emphasis',
-                            default => 'bg-primary-subtle text-primary',
-                        };
-                    @endphp
-                    <span class="rounded-3 d-inline-flex align-items-center justify-content-center flex-shrink-0 {{ $bg }}" style="width: 36px; height: 36px;">
-                        <i class="bi {{ $alert['icon'] }}"></i>
-                    </span>
-                    <div class="min-w-0 flex-grow-1">
-                        <div class="fw-semibold small text-truncate">{{ $alert['title'] }}</div>
-                        <div class="text-muted" style="font-size: 0.78rem;">{{ $alert['subtitle'] }}</div>
-                    </div>
-                    <i class="bi bi-chevron-right text-muted small mt-1"></i>
-                </a>
-            @empty
-                <div class="text-muted small py-3 text-center">No active alerts or notifications right now.</div>
-            @endforelse
-        </div>
+        @include('dashboard.partials.alert-preview')
     </div>
-
     <div class="col-12 col-lg-5">
-        <div class="flame-card p-4 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h2 class="h6 fw-bold mb-0">Upcoming Inspections</h2>
-                <a href="{{ route('inspections.index') }}" class="small text-danger text-decoration-none fw-semibold">View All</a>
-            </div>
-            @forelse($upcomingInspections as $insp)
-                <a href="{{ route('inspections.show', $insp) }}" class="d-flex align-items-center gap-3 text-decoration-none text-dark py-2 border-bottom">
-                    <div class="bg-light border rounded-3 text-center px-2 py-1 flex-shrink-0" style="min-width: 48px;">
-                        <div class="text-uppercase text-muted" style="font-size: 0.65rem;">{{ $insp->scheduled_date->format('M') }}</div>
-                        <div class="fw-bold lh-1">{{ $insp->scheduled_date->format('d') }}</div>
-                    </div>
-                    <div class="small fw-semibold text-truncate">{{ $insp->assetLabel() }}</div>
-                </a>
-            @empty
-                <div class="text-muted small py-3">No inspections scheduled in the next 7 days.</div>
-            @endforelse
-        </div>
+        @include('dashboard.partials.upcoming-preview')
     </div>
 </div>
 
@@ -155,43 +152,4 @@
     @endforelse
 </div>
 
-<h2 class="h6 fw-bold mb-3">Quick Access</h2>
-<div class="row g-3">
-    <div class="col-12 col-sm-6 col-xl-3">
-        <a href="{{ route('issue-reports.create') }}" class="flame-card p-3 d-flex align-items-center justify-content-between text-decoration-none text-dark">
-            <div class="d-flex align-items-center gap-3">
-                <span class="flame-kpi-icon"><i class="bi bi-exclamation-triangle"></i></span>
-                <span class="fw-semibold small">Report Issue</span>
-            </div>
-            <i class="bi bi-chevron-right text-muted"></i>
-        </a>
-    </div>
-    <div class="col-12 col-sm-6 col-xl-3">
-        <a href="{{ route('equipment.index') }}" class="flame-card p-3 d-flex align-items-center justify-content-between text-decoration-none text-dark">
-            <div class="d-flex align-items-center gap-3">
-                <span class="flame-kpi-icon"><i class="bi bi-box-seam"></i></span>
-                <span class="fw-semibold small">View Equipment</span>
-            </div>
-            <i class="bi bi-chevron-right text-muted"></i>
-        </a>
-    </div>
-    <div class="col-12 col-sm-6 col-xl-3">
-        <a href="{{ route('vehicles.index') }}" class="flame-card p-3 d-flex align-items-center justify-content-between text-decoration-none text-dark">
-            <div class="d-flex align-items-center gap-3">
-                <span class="flame-kpi-icon"><i class="bi bi-truck"></i></span>
-                <span class="fw-semibold small">View Vehicles</span>
-            </div>
-            <i class="bi bi-chevron-right text-muted"></i>
-        </a>
-    </div>
-    <div class="col-12 col-sm-6 col-xl-3">
-        <a href="{{ route('inspections.index') }}" class="flame-card p-3 d-flex align-items-center justify-content-between text-decoration-none text-dark">
-            <div class="d-flex align-items-center gap-3">
-                <span class="flame-kpi-icon"><i class="bi bi-clipboard-check"></i></span>
-                <span class="fw-semibold small">Inspections</span>
-            </div>
-            <i class="bi bi-chevron-right text-muted"></i>
-        </a>
-    </div>
-</div>
 @endsection
