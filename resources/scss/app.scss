@@ -306,6 +306,15 @@ body {
         font-size: 1rem;
     }
 
+    .officer-card-icon-legacy {
+        width: 38px;
+        height: 38px;
+        border-radius: 0.6rem;
+        background-color: var(--flame-soft);
+        color: var(--flame-primary);
+        font-size: 1.1rem;
+    }
+
     .flame-arrow-btn {
         width: 32px;
         height: 32px;
@@ -320,6 +329,20 @@ body {
         &:focus-visible {
             outline: 2px solid #b91c1c;
             outline-offset: 2px;
+        }
+    }
+
+    .officer-kpi-arrow-legacy {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border-color: var(--flame-border);
+        color: #475569;
+
+        &:hover {
+            background-color: var(--flame-soft);
+            color: var(--flame-primary-dark);
+            border-color: #fecaca;
         }
     }
 
