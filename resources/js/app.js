@@ -1,4 +1,5 @@
 import * as bootstrap from 'bootstrap';
+import { matchesDashboardFilter } from './dashboard-filters.js';
 
 window.bootstrap = bootstrap;
 
@@ -44,6 +45,51 @@ if (globalSearch && searchToggle) {
         }
     });
 }
+
+document.querySelectorAll('[data-dashboard-filter-panel]').forEach((panel) => {
+    const filterButtons = panel.querySelectorAll('[data-dashboard-filter]');
+    const filterItems = panel.querySelectorAll('[data-dashboard-filter-item]');
+    const dateGroups = panel.querySelectorAll('[data-dashboard-date-group]');
+    const emptyState = panel.querySelector('[data-dashboard-filter-empty]');
+
+    const applyFilter = (selectedFilter) => {
+        filterButtons.forEach((button) => {
+            const isActive = button.dataset.dashboardFilter === selectedFilter;
+            button.classList.toggle('is-active', isActive);
+            button.setAttribute('aria-pressed', String(isActive));
+        });
+
+        filterItems.forEach((item) => {
+            item.hidden = !matchesDashboardFilter(item, selectedFilter);
+        });
+
+        if (dateGroups.length > 0) {
+            let visibleItems = 0;
+
+            dateGroups.forEach((group) => {
+                const itemCount = [...group.querySelectorAll('[data-dashboard-filter-item]')]
+                    .filter((item) => !item.hidden)
+                    .length;
+                const countLabel = group.querySelector('[data-dashboard-group-count]');
+
+                group.hidden = itemCount === 0;
+                visibleItems += itemCount;
+
+                if (countLabel) {
+                    countLabel.textContent = `${itemCount} ${itemCount === 1 ? 'item' : 'items'}`;
+                }
+            });
+
+            if (emptyState) {
+                emptyState.hidden = visibleItems > 0;
+            }
+        }
+    };
+
+    filterButtons.forEach((button) => {
+        button.addEventListener('click', () => applyFilter(button.dataset.dashboardFilter));
+    });
+});
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {

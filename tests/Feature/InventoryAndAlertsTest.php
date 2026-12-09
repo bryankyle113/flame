@@ -174,7 +174,7 @@ class InventoryAndAlertsTest extends TestCase
             'recorded_by' => $this->officer->id,
         ]);
 
-        $scheduleDate = today()->addDays(2);
+        $scheduleDate = today();
         $upcomingInspection = Inspection::create([
             'equipment_id' => $equipment->id,
             'scheduled_date' => $scheduleDate->format('Y-m-d'),
@@ -208,13 +208,27 @@ class InventoryAndAlertsTest extends TestCase
             ->assertSee('1 overdue inspection')
             ->assertSee('1 low-stock supply')
             ->assertSee('4 pending issue reports')
-            ->assertSee('View all 4 records')
+            ->assertSee('View all 4 reports')
             ->assertSee(route('issue-reports.show', $reports[0]))
             ->assertDontSee('Dashboard report 4')
+            ->assertSee('1d overdue')
+            ->assertSee('All Alerts')
+            ->assertSee('Overdue Inspections')
+            ->assertSee('Issue Reports')
+            ->assertSee('Low Stock')
+            ->assertSee('data-dashboard-filter="all"', false)
+            ->assertSee('data-dashboard-filter="overdue"', false)
+            ->assertSee('data-dashboard-filter="issues"', false)
+            ->assertSee('data-dashboard-filter="low_stock"', false)
+            ->assertSee('data-dashboard-filter="inspections"', false)
+            ->assertSee('data-dashboard-filter="maintenance"', false)
+            ->assertSee('View full inspection schedule')
+            ->assertSee('View full maintenance schedule')
             ->assertSee(route('inspections.show', $upcomingInspection))
             ->assertSee(route('maintenance.show', $maintenance));
 
         $html = $response->getContent();
+        $this->assertStringNotContainsString('Overdue · 1 day', $html);
         $quickAccessPosition = strpos($html, 'Quick Access');
         $alertsPosition = strpos($html, 'Recent alerts');
         $schedulePosition = strpos($html, 'Upcoming schedule');
@@ -222,11 +236,12 @@ class InventoryAndAlertsTest extends TestCase
         $this->assertLessThan($schedulePosition, $quickAccessPosition);
 
         $overduePosition = strpos($html, 'Overdue inspections');
-        $lowStockPosition = strpos($html, 'Low-stock supplies', $overduePosition);
-        $pendingPosition = strpos($html, 'Pending issue reports', $lowStockPosition);
-        $this->assertLessThan($lowStockPosition, $overduePosition);
-        $this->assertLessThan($pendingPosition, $lowStockPosition);
-        $this->assertSame(1, substr_count($html, $scheduleDate->format('l, M j')));
+        $pendingPosition = strpos($html, 'Pending issue reports', $overduePosition);
+        $lowStockPosition = strpos($html, 'Low-stock supplies', $pendingPosition);
+        $this->assertLessThan($pendingPosition, $overduePosition);
+        $this->assertLessThan($lowStockPosition, $pendingPosition);
+        $this->assertSame(1, substr_count($html, 'Today · '.$scheduleDate->format('M j')));
+        $this->assertStringContainsString('2 items', $html);
     }
 
     public function test_personnel_dashboard_limits_issue_alerts_to_their_records_and_groups_inspections_by_date(): void
@@ -274,6 +289,10 @@ class InventoryAndAlertsTest extends TestCase
             ->assertDontSee('Another member report')
             ->assertSee(route('issue-reports.show', $ownReport))
             ->assertDontSee(route('issue-reports.show', $otherReport))
+            ->assertSee('data-dashboard-filter="issues"', false)
+            ->assertSee('View full inspection schedule')
+            ->assertDontSee('data-dashboard-filter="maintenance"', false)
+            ->assertDontSee('View full maintenance schedule')
             ->assertSee(route('inspections.show', $inspections[0]))
             ->assertSee($firstDate->format('l, M j'))
             ->assertSee($secondDate->format('l, M j'));
