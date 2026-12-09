@@ -140,7 +140,7 @@ class InventoryAndAlertsTest extends TestCase
 
         Inspection::create([
             'equipment_id' => $eq->id,
-            'scheduled_date' => now()->subDays(2)->format('Y-m-d'),
+            'scheduled_date' => today()->subDays(2)->format('Y-m-d'),
             'recorded_by' => $this->officer->id,
         ]);
 
@@ -149,6 +149,7 @@ class InventoryAndAlertsTest extends TestCase
         $response->assertSee('Low-stock supplies');
         $response->assertSee('Medical Bandages');
         $response->assertSee('Overdue inspections');
+        $response->assertSee('2 days late');
     }
 
     public function test_officer_dashboard_groups_priority_alerts_and_date_schedules(): void
@@ -190,13 +191,22 @@ class InventoryAndAlertsTest extends TestCase
             'recorded_by' => $this->officer->id,
         ]);
 
+        $pendingMaintenance = MaintenanceRecord::create([
+            'equipment_id' => $equipment->id,
+            'maintenance_type' => 'corrective',
+            'scheduled_date' => $scheduleDate->format('Y-m-d'),
+            'status' => 'pending',
+            'work_details' => 'Awaiting scheduling.',
+            'recorded_by' => $this->officer->id,
+        ]);
+
         $reports = [];
         for ($index = 1; $index <= 4; $index++) {
             $reports[] = IssueReport::create([
                 'equipment_id' => $equipment->id,
                 'title' => "Dashboard report {$index}",
                 'description' => 'Needs review.',
-                'report_status' => IssueReport::STATUS_SUBMITTED,
+                'report_status' => $index === 1 ? IssueReport::STATUS_UNDER_REVIEW : IssueReport::STATUS_SUBMITTED,
                 'submitted_by' => $this->personnel->id,
                 'submitted_at' => now()->subMinutes($index),
             ]);
@@ -211,7 +221,9 @@ class InventoryAndAlertsTest extends TestCase
             ->assertSee('View all 4 reports')
             ->assertSee(route('issue-reports.show', $reports[0]))
             ->assertDontSee('Dashboard report 4')
-            ->assertSee('1d overdue')
+            ->assertSee('1 day late')
+            ->assertSee('Submitted')
+            ->assertSee('Under Review')
             ->assertSee('All Alerts')
             ->assertSee('Overdue Inspections')
             ->assertSee('Issue Reports')
@@ -225,10 +237,16 @@ class InventoryAndAlertsTest extends TestCase
             ->assertSee('View full inspection schedule')
             ->assertSee('View full maintenance schedule')
             ->assertSee(route('inspections.show', $upcomingInspection))
-            ->assertSee(route('maintenance.show', $maintenance));
+            ->assertSee(route('maintenance.show', $maintenance))
+            ->assertSee(route('maintenance.show', $pendingMaintenance));
 
         $html = $response->getContent();
         $this->assertStringNotContainsString('Overdue · 1 day', $html);
+        $this->assertStringContainsString('dashboard-schedule-type is-inspection', $html);
+        $this->assertStringContainsString('dashboard-schedule-type is-maintenance', $html);
+        $this->assertStringContainsString('dashboard-status is-scheduled', $html);
+        $this->assertStringContainsString('dashboard-status is-attention', $html);
+        $this->assertStringContainsString('dashboard-status is-info', $html);
         $quickAccessPosition = strpos($html, 'Quick Access');
         $alertsPosition = strpos($html, 'Recent alerts');
         $schedulePosition = strpos($html, 'Upcoming schedule');
@@ -241,7 +259,7 @@ class InventoryAndAlertsTest extends TestCase
         $this->assertLessThan($pendingPosition, $overduePosition);
         $this->assertLessThan($lowStockPosition, $pendingPosition);
         $this->assertSame(1, substr_count($html, 'Today · '.$scheduleDate->format('M j')));
-        $this->assertStringContainsString('2 items', $html);
+        $this->assertStringContainsString('3 items', $html);
     }
 
     public function test_personnel_dashboard_limits_issue_alerts_to_their_records_and_groups_inspections_by_date(): void

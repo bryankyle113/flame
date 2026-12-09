@@ -43,9 +43,9 @@
                         @endif
                     </span>
                     <span class="d-flex align-items-center gap-1 flex-shrink-0">
-                        <span class="dashboard-schedule-type">{{ $event['type'] }}</span>
+                        <span class="dashboard-schedule-type is-{{ $event['category'] === 'inspections' ? 'inspection' : 'maintenance' }}">{{ $event['type'] }}</span>
                         @if($event['status'])
-                            <span class="dashboard-status is-neutral">{{ $event['status'] }}</span>
+                            <span class="dashboard-status is-{{ $event['status_level'] }}">{{ $event['status'] }}</span>
                         @endif
                     </span>
                 </a>
