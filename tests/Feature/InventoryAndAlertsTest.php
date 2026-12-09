@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Equipment;
 use App\Models\Inspection;
+use App\Models\IssueReport;
+use App\Models\MaintenanceRecord;
 use App\Models\Role;
 use App\Models\Supply;
 use App\Models\User;
@@ -144,7 +146,144 @@ class InventoryAndAlertsTest extends TestCase
 
         $response = $this->actingAs($this->officer)->get(route('dashboard'));
         $response->assertOk();
-        $response->assertSee('Low Stock: Medical Bandages');
-        $response->assertSee('Overdue Inspection:');
+        $response->assertSee('Low-stock supplies');
+        $response->assertSee('Medical Bandages');
+        $response->assertSee('Overdue inspections');
+    }
+
+    public function test_officer_dashboard_groups_priority_alerts_and_date_schedules(): void
+    {
+        Supply::create([
+            'name' => 'Medical Bandages',
+            'unit' => 'packs',
+            'current_balance' => 3,
+            'reorder_threshold' => 5,
+        ]);
+
+        $equipment = Equipment::create([
+            'asset_code' => 'EQ-LAD-02',
+            'name' => 'Rescue Ladder',
+            'category' => 'Rescue',
+            'condition_status' => 'good',
+            'availability_status' => 'available',
+        ]);
+
+        Inspection::create([
+            'equipment_id' => $equipment->id,
+            'scheduled_date' => today()->subDay()->format('Y-m-d'),
+            'recorded_by' => $this->officer->id,
+        ]);
+
+        $scheduleDate = today()->addDays(2);
+        $upcomingInspection = Inspection::create([
+            'equipment_id' => $equipment->id,
+            'scheduled_date' => $scheduleDate->format('Y-m-d'),
+            'recorded_by' => $this->officer->id,
+        ]);
+
+        $maintenance = MaintenanceRecord::create([
+            'equipment_id' => $equipment->id,
+            'maintenance_type' => 'preventive',
+            'scheduled_date' => $scheduleDate->format('Y-m-d'),
+            'status' => 'scheduled',
+            'work_details' => 'Scheduled inspection support.',
+            'recorded_by' => $this->officer->id,
+        ]);
+
+        $reports = [];
+        for ($index = 1; $index <= 4; $index++) {
+            $reports[] = IssueReport::create([
+                'equipment_id' => $equipment->id,
+                'title' => "Dashboard report {$index}",
+                'description' => 'Needs review.',
+                'report_status' => IssueReport::STATUS_SUBMITTED,
+                'submitted_by' => $this->personnel->id,
+                'submitted_at' => now()->subMinutes($index),
+            ]);
+        }
+
+        $response = $this->actingAs($this->officer)->get(route('dashboard'));
+        $response->assertOk()
+            ->assertSee('6 records need attention')
+            ->assertSee('1 overdue inspection')
+            ->assertSee('1 low-stock supply')
+            ->assertSee('4 pending issue reports')
+            ->assertSee('View all 4 records')
+            ->assertSee(route('issue-reports.show', $reports[0]))
+            ->assertDontSee('Dashboard report 4')
+            ->assertSee(route('inspections.show', $upcomingInspection))
+            ->assertSee(route('maintenance.show', $maintenance));
+
+        $html = $response->getContent();
+        $quickAccessPosition = strpos($html, 'Quick Access');
+        $alertsPosition = strpos($html, 'Recent alerts');
+        $schedulePosition = strpos($html, 'Upcoming schedule');
+        $this->assertLessThan($alertsPosition, $quickAccessPosition);
+        $this->assertLessThan($schedulePosition, $quickAccessPosition);
+
+        $overduePosition = strpos($html, 'Overdue inspections');
+        $lowStockPosition = strpos($html, 'Low-stock supplies', $overduePosition);
+        $pendingPosition = strpos($html, 'Pending issue reports', $lowStockPosition);
+        $this->assertLessThan($lowStockPosition, $overduePosition);
+        $this->assertLessThan($pendingPosition, $lowStockPosition);
+        $this->assertSame(1, substr_count($html, $scheduleDate->format('l, M j')));
+    }
+
+    public function test_personnel_dashboard_limits_issue_alerts_to_their_records_and_groups_inspections_by_date(): void
+    {
+        $equipment = Equipment::create([
+            'asset_code' => 'EQ-LAD-03',
+            'name' => 'Training Ladder',
+            'category' => 'Rescue',
+            'condition_status' => 'good',
+            'availability_status' => 'available',
+        ]);
+
+        $ownReport = IssueReport::create([
+            'equipment_id' => $equipment->id,
+            'title' => 'My submitted report',
+            'description' => 'Needs review.',
+            'report_status' => IssueReport::STATUS_SUBMITTED,
+            'submitted_by' => $this->personnel->id,
+            'submitted_at' => now(),
+        ]);
+
+        $otherReport = IssueReport::create([
+            'equipment_id' => $equipment->id,
+            'title' => 'Another member report',
+            'description' => 'Private to its submitter.',
+            'report_status' => IssueReport::STATUS_SUBMITTED,
+            'submitted_by' => $this->officer->id,
+            'submitted_at' => now(),
+        ]);
+
+        $firstDate = today()->addDays(1);
+        $secondDate = today()->addDays(2);
+        $inspections = [];
+        foreach ([$firstDate, $firstDate, $secondDate] as $date) {
+            $inspections[] = Inspection::create([
+                'equipment_id' => $equipment->id,
+                'scheduled_date' => $date->format('Y-m-d'),
+                'recorded_by' => $this->officer->id,
+            ]);
+        }
+
+        $response = $this->actingAs($this->personnel)->get(route('dashboard'));
+        $response->assertOk()
+            ->assertSee('My submitted report')
+            ->assertDontSee('Another member report')
+            ->assertSee(route('issue-reports.show', $ownReport))
+            ->assertDontSee(route('issue-reports.show', $otherReport))
+            ->assertSee(route('inspections.show', $inspections[0]))
+            ->assertSee($firstDate->format('l, M j'))
+            ->assertSee($secondDate->format('l, M j'));
+
+        $html = $response->getContent();
+        $quickAccessPosition = strpos($html, 'Quick Access');
+        $alertsPosition = strpos($html, 'Recent alerts');
+        $schedulePosition = strpos($html, 'Upcoming schedule');
+        $this->assertLessThan($alertsPosition, $quickAccessPosition);
+        $this->assertLessThan($schedulePosition, $quickAccessPosition);
+        $this->assertSame(1, substr_count($html, $firstDate->format('l, M j')));
     }
 }

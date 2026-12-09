@@ -24,7 +24,7 @@
                 </div>
                 <h2 class="h4 fw-semibold mb-2 officer-priority-title">
                     @if($totalFlags === 0)
-                        No open alerts or pending items
+                        No tracked records need attention
                     @elseif($totalFlags === 1)
                         1 record needs attention
                     @else
@@ -32,14 +32,16 @@
                     @endif
                 </h2>
                 <p class="small officer-priority-note mb-0">
-                    Counts overdue inspections, low-stock supplies, and pending issue reports recorded in FLAME; it does not certify real-world readiness.
+                    {{ $stats['overdue_inspections'] }} {{ \Illuminate\Support\Str::plural('overdue inspection', $stats['overdue_inspections']) }} ·
+                    {{ $stats['supplies_low'] }} {{ \Illuminate\Support\Str::plural('low-stock supply', $stats['supplies_low']) }} ·
+                    {{ $stats['pending_issues'] }} {{ \Illuminate\Support\Str::plural('pending issue report', $stats['pending_issues']) }}. Based on FLAME records only.
                 </p>
             </div>
             <div class="col-12 col-md-5 text-md-end officer-review-queue">
                 <div class="small officer-priority-label">Pending issue reports</div>
                 <div class="display-6 fw-semibold lh-1 my-2 officer-pending-count">{{ $stats['pending_issues'] }}</div>
-                <a href="{{ route('issue-reports.index', ['status' => 'submitted']) }}" class="small text-decoration-none fw-semibold officer-review-link">
-                    Open review queue <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                <a href="{{ route('issue-reports.index') }}" class="small text-decoration-none fw-semibold officer-review-link">
+                    Review issue reports <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
                 </a>
             </div>
         </div>
@@ -112,86 +114,9 @@
         </div>
     </div>
 
-    {{-- Alerts & Upcoming Schedule --}}
-    <div class="row g-3 mb-4">
-        <div class="col-12 col-lg-7">
-            <div class="flame-card p-4 h-100">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h2 class="h6 fw-semibold mb-0">Recent alerts</h2>
-                    <span class="small text-muted officer-section-count">{{ $alerts->count() }} active</span>
-                </div>
-
-                @forelse($alerts as $alert)
-                    <a href="{{ $alert['url'] }}" class="officer-list-row d-flex align-items-start gap-3 text-decoration-none text-dark py-2 border-bottom">
-                        @php
-                            $bg = match($alert['level']) {
-                                'danger' => 'bg-danger-subtle text-danger',
-                                'warning' => 'bg-warning-subtle text-warning-emphasis',
-                                default => 'bg-primary-subtle text-primary',
-                            };
-                        @endphp
-                        <span class="officer-alert-icon rounded-3 d-inline-flex align-items-center justify-content-center flex-shrink-0 {{ $bg }}" aria-hidden="true">
-                            <i class="bi {{ $alert['icon'] }}"></i>
-                        </span>
-                        <div class="min-w-0 flex-grow-1">
-                            <div class="fw-semibold small text-truncate">{{ $alert['title'] }}</div>
-                            <div class="text-muted officer-list-note">{{ $alert['subtitle'] }}</div>
-                        </div>
-                        <i class="bi bi-chevron-right text-muted small mt-1" aria-hidden="true"></i>
-                    </a>
-                @empty
-                    <div class="text-muted small py-3 text-center">
-                        No overdue inspections, low-stock items, or pending issue reports right now.
-                    </div>
-                @endforelse
-            </div>
-        </div>
-
-        <div class="col-12 col-lg-5">
-            <div class="flame-card p-4 h-100">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h2 class="h6 fw-semibold mb-0">Upcoming - next 7 days</h2>
-                    <a href="{{ route('inspections.index') }}" class="small text-decoration-none fw-semibold officer-action-link">View all</a>
-                </div>
-
-                @forelse($upcomingInspections as $insp)
-                    <a href="{{ route('inspections.show', $insp) }}" class="officer-list-row d-flex align-items-center gap-3 text-decoration-none text-dark py-2 border-bottom">
-                        <div class="officer-date-marker bg-light border rounded-3 text-center px-2 py-1 flex-shrink-0">
-                            <div class="text-muted officer-date-month">{{ $insp->scheduled_date->format('M') }}</div>
-                            <div class="fw-semibold lh-1 officer-date-number">{{ $insp->scheduled_date->format('j') }}</div>
-                        </div>
-                        <div class="min-w-0">
-                            <div class="fw-semibold small text-truncate">Inspection: {{ $insp->assetLabel() }}</div>
-                            <div class="text-muted officer-list-note">Scheduled inspection</div>
-                        </div>
-                    </a>
-                @empty
-                @endforelse
-
-                @forelse($upcomingMaintenance as $maint)
-                    <a href="{{ route('maintenance.show', $maint) }}" class="officer-list-row d-flex align-items-center gap-3 text-decoration-none text-dark py-2 border-bottom">
-                        <div class="officer-date-marker bg-light border rounded-3 text-center px-2 py-1 flex-shrink-0">
-                            <div class="text-muted officer-date-month">{{ $maint->scheduled_date->format('M') }}</div>
-                            <div class="fw-semibold lh-1 officer-date-number">{{ $maint->scheduled_date->format('j') }}</div>
-                        </div>
-                        <div class="min-w-0">
-                            <div class="fw-semibold small text-truncate">Maintenance: {{ $maint->assetLabel() }}</div>
-                            <div class="text-muted officer-list-note">{{ ucfirst($maint->maintenance_type) }} &bull; {{ ucfirst(str_replace('_', ' ', $maint->status)) }}</div>
-                        </div>
-                    </a>
-                @empty
-                @endforelse
-
-                @if($upcomingInspections->isEmpty() && $upcomingMaintenance->isEmpty())
-                    <div class="text-muted small py-3 text-center">No inspections or maintenance scheduled in the next 7 days.</div>
-                @endif
-            </div>
-        </div>
-    </div>
-
     {{-- Quick Access --}}
     <h2 class="h6 fw-bold mb-3">Quick Access</h2>
-    <div class="row g-3">
+    <div class="row g-3 mb-4">
         <div class="col-12 col-sm-6 col-xl-3">
             <a href="{{ route('issue-reports.create') }}" class="flame-card p-3 d-flex align-items-center justify-content-between text-decoration-none text-dark">
                 <div class="d-flex align-items-center gap-3">
@@ -227,6 +152,17 @@
                 </div>
                 <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
             </a>
+        </div>
+    </div>
+
+    {{-- Prioritized alerts and grouped schedule --}}
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-lg-7">
+            @include('dashboard.partials.alert-preview')
+        </div>
+
+        <div class="col-12 col-lg-5">
+            @include('dashboard.partials.upcoming-preview')
         </div>
     </div>
 </div>
