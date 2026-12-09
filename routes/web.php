@@ -10,6 +10,7 @@ use App\Http\Controllers\Officer\ActivityLogController;
 use App\Http\Controllers\Officer\ReportController;
 use App\Http\Controllers\Officer\UserController;
 use App\Http\Controllers\PersonnelController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SupplyController;
 use App\Http\Controllers\VehicleController;
 use App\Models\Role;
@@ -29,6 +30,7 @@ Route::middleware('guest')->group(function () {
 Route::middleware(['auth', 'active.account'])->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/search', [SearchController::class, 'index'])->name('search.index');
 
     // Officer-only management routes (registered before {id} show routes)
     Route::middleware('role:'.Role::OFFICER)->group(function () {
