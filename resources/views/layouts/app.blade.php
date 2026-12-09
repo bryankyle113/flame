@@ -35,29 +35,40 @@
 
         {{-- Main Content Area --}}
         <div class="flex-grow-1 d-flex flex-column min-w-0">
-            <header class="flame-topbar px-3 px-lg-4 d-flex align-items-center justify-content-between gap-2 gap-lg-3 flex-wrap flex-sm-nowrap">
-                <div class="flame-header-start d-flex align-items-center gap-2 flex-grow-1">
-                    <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-controls="mobileSidebar" aria-label="Open menu">
+            <header class="flame-topbar px-3 px-lg-4 d-flex align-items-center justify-content-between gap-2 gap-lg-3">
+                <div class="flame-header-actions d-flex align-items-center gap-2 flex-grow-1 d-lg-none">
+                    <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-controls="mobileSidebar" aria-label="Open menu">
                         <i class="bi bi-list fs-5"></i>
                     </button>
-                    <form method="GET" action="{{ route('search.index') }}" role="search" class="flame-header-search flex-grow-1">
-                        <div class="input-group input-group-sm">
-                            <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-search"></i></span>
-                            <input type="search" name="q" class="form-control bg-light border-start-0" placeholder="Search FLAME..." aria-label="Search all FLAME records" value="{{ request()->routeIs('search.index') ? request('q') : '' }}">
-                            <button type="submit" class="btn btn-flame" aria-label="Search all FLAME records">
-                                <i class="bi bi-search" aria-hidden="true"></i>
-                                <span class="visually-hidden">Search</span>
-                            </button>
-                        </div>
-                    </form>
+                    <button
+                        class="btn btn-outline-secondary btn-sm flame-search-toggle"
+                        type="button"
+                        aria-controls="flameGlobalSearch"
+                        aria-expanded="{{ request()->routeIs('search.index') ? 'true' : 'false' }}"
+                        aria-label="{{ request()->routeIs('search.index') ? 'Close search' : 'Open search' }}"
+                    >
+                        <i class="bi {{ request()->routeIs('search.index') ? 'bi-x-lg' : 'bi-search' }}" aria-hidden="true"></i>
+                        <span>{{ request()->routeIs('search.index') ? 'Close search' : 'Search' }}</span>
+                    </button>
                 </div>
 
-                <div class="d-flex align-items-center gap-3">
+                <form id="flameGlobalSearch" method="GET" action="{{ route('search.index') }}" role="search" class="flame-header-search flex-grow-1{{ request()->routeIs('search.index') ? ' is-open' : '' }}">
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-search" aria-hidden="true"></i></span>
+                        <input type="search" name="q" class="form-control bg-light border-start-0" placeholder="Search FLAME..." aria-label="Search all FLAME records" value="{{ request()->routeIs('search.index') ? request('q') : '' }}">
+                        <button type="submit" class="btn btn-flame" aria-label="Search all FLAME records">
+                            <i class="bi bi-search" aria-hidden="true"></i>
+                            <span class="visually-hidden">Search</span>
+                        </button>
+                    </div>
+                </form>
+
+                <div class="flame-header-profile d-flex align-items-center gap-3">
                     <div class="d-flex align-items-center gap-2">
                         <div class="rounded-circle bg-danger-subtle text-danger fw-bold d-flex align-items-center justify-content-center" style="width: 36px; height: 36px; font-size: 0.85rem;">
                             {{ strtoupper(substr(auth()->user()->displayName(), 0, 2)) }}
                         </div>
-                        <div class="d-none d-md-block lh-sm">
+                        <div class="d-none d-lg-block lh-sm">
                             <div class="fw-semibold small">{{ auth()->user()->displayName() }}</div>
                             <div class="text-muted" style="font-size: 0.75rem;">{{ auth()->user()->role->label ?? 'User' }}</div>
                             @if(auth()->user()->isPersonnel())
