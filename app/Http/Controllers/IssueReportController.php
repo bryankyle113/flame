@@ -112,8 +112,13 @@ class IssueReportController extends Controller
         }
 
         $issueReport->load(['equipment', 'vehicle', 'submitter.personnel', 'reviewer']);
+        $asset = $issueReport->equipment ?? $issueReport->vehicle;
+        $asset?->load([
+            'inspections' => fn ($query) => $query->orderByDesc('scheduled_date')->limit(3),
+            'maintenanceRecords' => fn ($query) => $query->orderByDesc('scheduled_date')->limit(3),
+        ]);
 
-        return view('issue-reports.show', compact('issueReport'));
+        return view('issue-reports.show', compact('issueReport', 'asset'));
     }
 
     public function photo(Request $request, IssueReport $issueReport): StreamedResponse|Response

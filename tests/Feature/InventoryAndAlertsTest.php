@@ -17,6 +17,7 @@ class InventoryAndAlertsTest extends TestCase
     use RefreshDatabase;
 
     private User $officer;
+
     private User $personnel;
 
     protected function setUp(): void
@@ -62,6 +63,16 @@ class InventoryAndAlertsTest extends TestCase
 
         $this->assertSame(10, $supply->fresh()->current_balance);
         $this->assertDatabaseCount('supply_transactions', 0);
+    }
+
+    public function test_empty_ledger_summaries_show_no_movement_instead_of_zero_deltas(): void
+    {
+        $this->actingAs($this->officer)
+            ->get(route('supplies.transactions'))
+            ->assertOk()
+            ->assertSeeText('No movement')
+            ->assertDontSeeText('+0')
+            ->assertDontSeeText('-0');
     }
 
     public function test_stock_in_and_valid_stock_out_update_balance_and_create_ledger_records(): void

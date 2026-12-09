@@ -18,7 +18,7 @@
 <form method="GET" action="{{ route('vehicles.index') }}" class="flame-card p-3 mb-3">
     <div class="row g-2 align-items-end">
         <div class="col-12 col-md-5">
-            <label for="q" class="form-label small text-muted mb-1">Search</label>
+            <label for="q" class="form-label small text-muted mb-1">Search this list</label>
             <input type="text" id="q" name="q" value="{{ $search }}" class="form-control" placeholder="Unit code, name, plate number, type...">
         </div>
         <div class="col-6 col-md-3">
@@ -51,19 +51,19 @@
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
                 <tr>
-                    <th>Unit Code</th>
+                    <th class="text-nowrap">Unit Code</th>
                     <th>Name</th>
                     <th>Plate No.</th>
                     <th>Type</th>
                     <th>Condition</th>
                     <th>Availability</th>
-                    <th class="text-end">Actions</th>
+                    <th class="text-end text-nowrap">Actions</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($vehicles as $vehicle)
                     <tr>
-                        <td class="fw-semibold">{{ $vehicle->unit_code }}</td>
+                        <td class="fw-semibold text-nowrap">{{ $vehicle->unit_code }}</td>
                         <td>
                             <a href="{{ route('vehicles.show', $vehicle) }}" class="text-decoration-none fw-semibold text-dark">
                                 {{ $vehicle->name }}
@@ -86,7 +86,7 @@
                                 {{ \App\Models\Vehicle::AVAILABILITIES[$vehicle->availability_status] ?? $vehicle->availability_status }}
                             </span>
                         </td>
-                        <td class="text-end">
+                        <td class="text-end text-nowrap">
                             <a href="{{ route('vehicles.show', $vehicle) }}" class="btn btn-sm btn-outline-secondary">View</a>
                             @if(auth()->user()->isOfficer())
                                 <a href="{{ route('vehicles.edit', $vehicle) }}" class="btn btn-sm btn-outline-primary">Edit</a>

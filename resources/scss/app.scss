@@ -57,6 +57,12 @@ body {
     }
 }
 
+.flame-nav-section-label {
+    color: #64748b;
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
 .flame-topbar {
     background: #ffffff;
     border-bottom: 1px solid var(--flame-border);
@@ -129,6 +135,71 @@ body {
     }
 }
 
+.btn {
+    min-height: 40px;
+    border-radius: 0.5rem;
+    font-weight: 500;
+    transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+
+    &:focus-visible {
+        outline: 2px solid var(--flame-primary-dark);
+        outline-offset: 2px;
+        box-shadow: 0 0 0 2px #ffffff;
+    }
+}
+
+.btn-sm {
+    min-height: 40px;
+    border-radius: 0.45rem;
+}
+
+.btn-secondary {
+    --bs-btn-color: #334155;
+    --bs-btn-bg: #f1f5f9;
+    --bs-btn-border-color: #cbd5e1;
+    --bs-btn-hover-color: #0f172a;
+    --bs-btn-hover-bg: #e2e8f0;
+    --bs-btn-hover-border-color: #cbd5e1;
+    --bs-btn-active-color: #0f172a;
+    --bs-btn-active-bg: #e2e8f0;
+    --bs-btn-active-border-color: #94a3b8;
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: #475569;
+    --bs-btn-border-color: #cbd5e1;
+    --bs-btn-hover-color: #0f172a;
+    --bs-btn-hover-bg: #f1f5f9;
+    --bs-btn-hover-border-color: #94a3b8;
+    --bs-btn-active-color: #0f172a;
+    --bs-btn-active-bg: #e2e8f0;
+    --bs-btn-active-border-color: #94a3b8;
+    --bs-btn-disabled-color: #94a3b8;
+    --bs-btn-disabled-border-color: #e2e8f0;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--flame-primary-dark);
+    --bs-btn-border-color: #fecaca;
+    --bs-btn-hover-color: #991b1b;
+    --bs-btn-hover-bg: var(--flame-soft);
+    --bs-btn-hover-border-color: #fca5a5;
+    --bs-btn-active-color: #991b1b;
+    --bs-btn-active-bg: #fee2e2;
+    --bs-btn-active-border-color: #fca5a5;
+}
+
+.btn-outline-danger {
+    --bs-btn-color: #b91c1c;
+    --bs-btn-border-color: #fecaca;
+    --bs-btn-hover-color: #991b1b;
+    --bs-btn-hover-bg: #fef2f2;
+    --bs-btn-hover-border-color: #fca5a5;
+    --bs-btn-active-color: #991b1b;
+    --bs-btn-active-bg: #fee2e2;
+    --bs-btn-active-border-color: #fca5a5;
+}
+
 .officer-dashboard {
     color: #171717;
 
@@ -137,24 +208,15 @@ body {
     }
 
     .officer-priority-card {
-        background: #ffffff;
-        color: #171717;
-        border: 1px solid #e4e4e7;
-        border-left-width: 4px;
-        border-radius: 0.75rem;
-        box-shadow: none;
-
-        &.has-attention {
-            border-left-color: #b91c1c;
-        }
-
-        &.all-clear {
-            border-left-width: 1px;
-        }
+        background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+        color: #ffffff;
+        border: 0;
+        border-radius: 1rem;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
     }
 
     .officer-priority-label {
-        color: #525252;
+        color: rgba(255, 255, 255, 0.88);
     }
 
     .officer-status-dot {
@@ -167,31 +229,48 @@ body {
         vertical-align: 1px;
 
         &.is-urgent {
-            background: #b91c1c;
+            background: #fecaca;
         }
 
         &.is-clear {
-            background: #15803d;
+            background: #bbf7d0;
         }
     }
 
     .officer-priority-title {
-        color: #171717;
+        color: #ffffff;
         font-variant-numeric: tabular-nums;
     }
 
-    .officer-priority-note,
+    .officer-priority-note {
+        color: rgba(255, 255, 255, 0.88) !important;
+    }
+
     .officer-kpi-note,
     .officer-list-note {
         color: #525252 !important;
     }
 
     .officer-pending-count {
-        color: #171717;
+        color: #ffffff;
         font-variant-numeric: tabular-nums;
     }
 
-    .officer-review-link,
+    .officer-review-link {
+        color: #ffffff;
+        transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+
+        &:hover {
+            color: #fee2e2;
+        }
+
+        &:focus-visible {
+            border-radius: 4px;
+            outline: 2px solid #ffffff;
+            outline-offset: 3px;
+        }
+    }
+
     .officer-action-link {
         color: #525252;
         transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -332,7 +411,7 @@ body {
     }
 
     .btn-sm {
-        min-height: 38px;
+        min-height: 40px;
     }
 
     .table-responsive {

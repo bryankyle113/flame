@@ -15,13 +15,13 @@
     <div class="col-6 col-md-3">
         <div class="flame-card p-3">
             <div class="text-muted small">Total Stock In (Filtered)</div>
-            <div class="fs-4 fw-bold text-success">+{{ $totalIn }}</div>
+            <div class="fs-4 fw-bold text-success">{{ $totalIn > 0 ? '+'.$totalIn : 'No movement' }}</div>
         </div>
     </div>
     <div class="col-6 col-md-3">
         <div class="flame-card p-3">
             <div class="text-muted small">Total Stock Out (Filtered)</div>
-            <div class="fs-4 fw-bold text-danger">-{{ $totalOut }}</div>
+            <div class="fs-4 fw-bold text-danger">{{ $totalOut > 0 ? '-'.$totalOut : 'No movement' }}</div>
         </div>
     </div>
 </div>
@@ -70,7 +70,7 @@
             <tbody>
                 @forelse($transactions as $tx)
                     <tr>
-                        <td class="small text-muted">{{ $tx->transaction_date->format('M d, Y') }}</td>
+                        <td class="small text-muted text-nowrap">{{ $tx->transaction_date->format('M d, Y') }}</td>
                         <td class="fw-semibold">
                             <a href="{{ route('supplies.show', $tx->supply_id) }}" class="text-decoration-none text-dark">
                                 {{ $tx->supply?->name ?? '—' }}
@@ -83,7 +83,7 @@
                                 <span class="badge bg-danger-subtle text-danger">Stock Out</span>
                             @endif
                         </td>
-                        <td class="fw-semibold">{{ $tx->quantity }} {{ $tx->supply?->unit }}</td>
+                        <td class="fw-semibold text-nowrap">{{ $tx->quantity }} {{ $tx->supply?->unit }}</td>
                         <td class="small">{{ $tx->reference_or_remarks ?: '—' }}</td>
                         <td class="small text-muted">{{ $tx->recorder?->displayName() ?? '—' }}</td>
                     </tr>
