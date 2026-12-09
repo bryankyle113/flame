@@ -6,6 +6,7 @@ use App\Models\ActivityLog;
 use App\Models\Equipment;
 use App\Models\IssueReport;
 use App\Models\Vehicle;
+use App\Services\EventNotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -55,7 +56,7 @@ class IssueReportController extends Controller
         ));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, EventNotificationService $notifications): RedirectResponse
     {
         $validated = $request->validate([
             'asset_type' => ['required', Rule::in(['equipment', 'vehicle'])],
@@ -77,27 +78,32 @@ class IssueReportController extends Controller
             $photoData = base64_encode((string) file_get_contents($file->getRealPath()));
         }
 
-        $report = IssueReport::create([
-            'equipment_id' => $validated['asset_type'] === 'equipment' ? $validated['equipment_id'] : null,
-            'vehicle_id' => $validated['asset_type'] === 'vehicle' ? $validated['vehicle_id'] : null,
-            'title' => $validated['title'],
-            'description' => $validated['description'],
-            'severity' => $validated['severity'] ?? null,
-            'photo_path' => $photoPath,
-            'photo_mime' => $photoMime,
-            'photo_data' => $photoData,
-            'report_status' => IssueReport::STATUS_SUBMITTED,
-            'submitted_by' => $request->user()->id,
-            'submitted_at' => now(),
-        ]);
+        $report = DB::transaction(function () use ($request, $validated, $photoPath, $photoMime, $photoData, $notifications) {
+            $report = IssueReport::create([
+                'equipment_id' => $validated['asset_type'] === 'equipment' ? $validated['equipment_id'] : null,
+                'vehicle_id' => $validated['asset_type'] === 'vehicle' ? $validated['vehicle_id'] : null,
+                'title' => $validated['title'],
+                'description' => $validated['description'],
+                'severity' => $validated['severity'] ?? null,
+                'photo_path' => $photoPath,
+                'photo_mime' => $photoMime,
+                'photo_data' => $photoData,
+                'report_status' => IssueReport::STATUS_SUBMITTED,
+                'submitted_by' => $request->user()->id,
+                'submitted_at' => now(),
+            ]);
 
-        ActivityLog::record(
-            'issue_report.submitted',
-            "Submitted issue report #{$report->id}: '{$report->title}'.",
-            $request->user()->id,
-            IssueReport::class,
-            $report->id
-        );
+            ActivityLog::record(
+                'issue_report.submitted',
+                "Submitted issue report #{$report->id}: '{$report->title}'.",
+                $request->user()->id,
+                IssueReport::class,
+                $report->id
+            );
+            $notifications->issueReportSubmitted($report, $request->user());
+
+            return $report;
+        });
 
         return redirect()
             ->route('issue-reports.show', $report)
@@ -144,8 +150,11 @@ class IssueReportController extends Controller
         return Storage::disk('local')->response($issueReport->photo_path);
     }
 
-    public function review(Request $request, IssueReport $issueReport): RedirectResponse
-    {
+    public function review(
+        Request $request,
+        IssueReport $issueReport,
+        EventNotificationService $notifications
+    ): RedirectResponse {
         $validated = $request->validate([
             'report_status' => ['required', Rule::in([
                 IssueReport::STATUS_UNDER_REVIEW,
@@ -163,7 +172,9 @@ class IssueReportController extends Controller
             'review_remarks.required' => 'Please provide review remarks when rejecting an issue report.',
         ]);
 
-        DB::transaction(function () use ($request, $issueReport, $validated) {
+        $previousStatus = $issueReport->report_status;
+
+        DB::transaction(function () use ($request, $issueReport, $validated, $previousStatus, $notifications) {
             $issueReport->update([
                 'report_status' => $validated['report_status'],
                 'reviewed_by' => $request->user()->id,
@@ -185,6 +196,14 @@ class IssueReportController extends Controller
                 IssueReport::class,
                 $issueReport->id
             );
+
+            if ($previousStatus !== $issueReport->report_status) {
+                $notifications->issueReportStatusChanged(
+                    $issueReport,
+                    $previousStatus,
+                    $request->user()
+                );
+            }
         });
 
         return redirect()

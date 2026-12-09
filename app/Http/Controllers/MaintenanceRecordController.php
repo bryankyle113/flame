@@ -7,6 +7,7 @@ use App\Models\Equipment;
 use App\Models\IssueReport;
 use App\Models\MaintenanceRecord;
 use App\Models\Vehicle;
+use App\Services\EventNotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -89,7 +90,11 @@ class MaintenanceRecordController extends Controller
         return view('maintenance.show', compact('maintenance'));
     }
 
-    public function updateStatus(Request $request, MaintenanceRecord $maintenance): RedirectResponse
+    public function updateStatus(
+        Request $request,
+        MaintenanceRecord $maintenance,
+        EventNotificationService $notifications
+    ): RedirectResponse
     {
         $validated = $request->validate([
             'status' => ['required', Rule::in(array_keys(MaintenanceRecord::STATUSES))],
@@ -98,7 +103,9 @@ class MaintenanceRecordController extends Controller
             'asset_availability' => ['nullable', Rule::in(array_keys(Equipment::AVAILABILITIES))],
         ]);
 
-        DB::transaction(function () use ($request, $maintenance, $validated) {
+        $previousStatus = $maintenance->status;
+
+        DB::transaction(function () use ($request, $maintenance, $validated, $previousStatus, $notifications) {
             $updates = [
                 'status' => $validated['status'],
                 'work_details' => $validated['work_details'],
@@ -113,6 +120,14 @@ class MaintenanceRecordController extends Controller
             }
 
             $maintenance->update($updates);
+
+            if ($previousStatus !== $maintenance->status) {
+                $notifications->maintenanceStatusChanged(
+                    $maintenance,
+                    $previousStatus,
+                    $request->user()
+                );
+            }
 
             $asset = $maintenance->equipment ?? $maintenance->vehicle;
             if ($asset) {

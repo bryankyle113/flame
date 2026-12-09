@@ -12,18 +12,17 @@ class InAppNotification extends Model
         'category',
         'source_type',
         'source_id',
+        'event_key',
         'title',
         'message',
         'action_url',
         'read_at',
-        'resolved_at',
     ];
 
     protected function casts(): array
     {
         return [
             'read_at' => 'datetime',
-            'resolved_at' => 'datetime',
         ];
     }
 

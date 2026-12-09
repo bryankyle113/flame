@@ -6,7 +6,7 @@
 <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
     <div>
         <h1 class="h3 fw-bold mb-1">Notifications</h1>
-        <p class="text-muted small mb-0">Unread reminders: {{ $unreadCount }}. Reading a reminder does not resolve its source record.</p>
+        <p class="text-muted small mb-0">{{ $unreadCount }} unread notifications. Reading a notification does not change its source record.</p>
     </div>
     <div class="btn-group" role="group" aria-label="Notification filter">
         <a href="{{ route('notifications.index') }}" class="btn btn-sm {{ $filter === 'all' ? 'btn-danger' : 'btn-outline-secondary' }}">All</a>
@@ -21,9 +21,6 @@
                 <div class="min-w-0">
                     <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                         <h2 class="h6 fw-semibold mb-0 text-break">{{ $notification->title }}</h2>
-                        <span class="badge {{ $notification->resolved_at ? 'bg-secondary-subtle text-secondary' : 'bg-warning-subtle text-warning-emphasis' }}">
-                            {{ $notification->resolved_at ? 'Resolved' : 'Open' }}
-                        </span>
                         <span class="badge {{ $notification->read_at ? 'bg-light text-secondary' : 'bg-danger-subtle text-danger' }}">
                             {{ $notification->read_at ? 'Read' : 'Unread' }}
                         </span>
