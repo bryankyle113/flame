@@ -65,27 +65,29 @@
                     </div>
                 </form>
 
-                <a href="{{ route('notifications.index') }}" class="btn btn-outline-secondary btn-sm flame-notifications-link" aria-label="Notifications, {{ $unreadNotificationCount }} unread">
-                    <i class="bi bi-bell" aria-hidden="true"></i>
-                    <span class="d-none d-md-inline">Notifications</span>
-                    @if($unreadNotificationCount > 0)
-                        <span class="badge rounded-pill bg-danger">{{ $unreadNotificationCount > 99 ? '99+' : $unreadNotificationCount }}</span>
-                    @endif
-                </a>
+                <div class="flame-header-end d-flex align-items-center gap-2">
+                    <a href="{{ route('notifications.index') }}" class="btn btn-outline-secondary btn-sm flame-notifications-link" aria-label="Notifications, {{ $unreadNotificationCount }} unread">
+                        <i class="bi bi-bell" aria-hidden="true"></i>
+                        <span class="d-none d-lg-inline">Notifications</span>
+                        @if($unreadNotificationCount > 0)
+                            <span class="badge rounded-pill bg-danger">{{ $unreadNotificationCount > 99 ? '99+' : $unreadNotificationCount }}</span>
+                        @endif
+                    </a>
 
-                <div class="flame-header-profile d-flex align-items-center gap-3">
-                    <div class="d-flex align-items-center gap-2">
-                        <div class="rounded-circle bg-danger-subtle text-danger fw-bold d-flex align-items-center justify-content-center" style="width: 36px; height: 36px; font-size: 0.85rem;">
-                            {{ strtoupper(substr(auth()->user()->displayName(), 0, 2)) }}
-                        </div>
-                        <div class="d-none d-lg-block lh-sm">
-                            <div class="fw-semibold small">{{ auth()->user()->displayName() }}</div>
-                            <div class="text-muted" style="font-size: 0.75rem;">{{ auth()->user()->role->label ?? 'User' }}</div>
-                            @if(auth()->user()->isPersonnel())
-                                <div class="text-muted" style="font-size: 0.68rem;">Field operations: supplies &amp; inspections</div>
-                            @else
-                                <div class="text-muted" style="font-size: 0.68rem;">Administration &amp; approvals</div>
-                            @endif
+                    <div class="flame-header-profile d-flex align-items-center gap-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="rounded-circle bg-danger-subtle text-danger fw-bold d-flex align-items-center justify-content-center" style="width: 36px; height: 36px; font-size: 0.85rem;">
+                                {{ strtoupper(substr(auth()->user()->displayName(), 0, 2)) }}
+                            </div>
+                            <div class="d-none d-lg-block lh-sm">
+                                <div class="fw-semibold small">{{ auth()->user()->displayName() }}</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">{{ auth()->user()->role->label ?? 'User' }}</div>
+                                @if(auth()->user()->isPersonnel())
+                                    <div class="text-muted" style="font-size: 0.68rem;">Field operations: supplies &amp; inspections</div>
+                                @else
+                                    <div class="text-muted" style="font-size: 0.68rem;">Administration &amp; approvals</div>
+                                @endif
+                            </div>
                         </div>
                     </div>
                 </div>
