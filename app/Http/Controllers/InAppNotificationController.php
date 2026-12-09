@@ -3,17 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\InAppNotification;
-use App\Services\ReminderNotificationSync;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class InAppNotificationController extends Controller
 {
-    public function index(Request $request, ReminderNotificationSync $reminders): View
+    public function index(Request $request): View
     {
         $user = $request->user();
-        $reminders->sync($user);
         $filter = $request->query('filter') === 'unread' ? 'unread' : 'all';
         $notifications = $user->inAppNotifications()
             ->when($filter === 'unread', fn ($query) => $query->whereNull('read_at'))

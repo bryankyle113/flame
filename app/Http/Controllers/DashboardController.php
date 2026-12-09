@@ -10,16 +10,14 @@ use App\Models\Personnel;
 use App\Models\Supply;
 use App\Models\User;
 use App\Models\Vehicle;
-use App\Services\ReminderNotificationSync;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request, ReminderNotificationSync $reminders): View
+    public function index(Request $request): View
     {
         $user = $request->user()->load(['role', 'personnel']);
-        $reminders->sync($user);
 
         $overdueInspections = Inspection::with(['equipment', 'vehicle'])
             ->whereNull('inspection_date')
