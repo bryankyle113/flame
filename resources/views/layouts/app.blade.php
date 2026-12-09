@@ -43,7 +43,7 @@
                     <form method="GET" action="{{ route('equipment.index') }}" class="flex-grow-1 d-none d-sm-block">
                         <div class="input-group input-group-sm">
                             <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-search"></i></span>
-                            <input type="search" name="q" class="form-control bg-light border-start-0" placeholder="Search equipment..." aria-label="Search equipment" value="{{ request()->routeIs('equipment.*') ? request('q') : '' }}">
+                            <input type="search" name="q" class="form-control bg-light border-start-0" placeholder="Quick search equipment..." aria-label="Quick search equipment only" value="{{ request()->routeIs('equipment.*') ? request('q') : '' }}">
                         </div>
                     </form>
                 </div>

@@ -18,7 +18,7 @@
 <form method="GET" action="{{ route('issue-reports.index') }}" class="flame-card p-3 mb-3">
     <div class="row g-2 align-items-end">
         <div class="col-12 col-md-6">
-            <label for="q" class="form-label small text-muted mb-1">Search</label>
+            <label for="q" class="form-label small text-muted mb-1">Search this list</label>
             <input type="text" id="q" name="q" value="{{ $search }}" class="form-control" placeholder="Title or description...">
         </div>
         <div class="col-12 col-md-3">
@@ -49,7 +49,7 @@
                     <th>Severity</th>
                     <th>Status</th>
                     <th>Submitted</th>
-                    <th class="text-end">Actions</th>
+                    <th class="text-end text-nowrap">Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -63,7 +63,7 @@
                                 <i class="bi bi-image text-muted ms-1" title="Has photo attachment"></i>
                             @endif
                         </td>
-                        <td class="small text-muted">{{ $report->assetLabel() }}</td>
+                        <td class="small text-muted text-nowrap">{{ $report->assetLabel() }}</td>
                         <td>
                             @if($report->severity)
                                 @php
@@ -95,7 +95,7 @@
                                 <div style="font-size: 0.72rem;">by {{ $report->submitter?->displayName() }}</div>
                             @endif
                         </td>
-                        <td class="text-end">
+                        <td class="text-end text-nowrap">
                             <a href="{{ route('issue-reports.show', $report) }}" class="btn btn-sm btn-outline-secondary">
                                 {{ auth()->user()->isOfficer() ? 'Review' : 'View' }}
                             </a>

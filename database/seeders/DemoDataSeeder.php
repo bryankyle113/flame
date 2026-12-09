@@ -270,7 +270,7 @@ class DemoDataSeeder extends Seeder
                 [
                     'equipment_id' => $inspection['equipment_id'] ?? null,
                     'vehicle_id' => $inspection['vehicle_id'] ?? null,
-                    'scheduled_date' => $inspection['scheduled_date'],
+                    'recorded_by' => $officer->id,
                 ],
                 $inspection + ['recorded_by' => $officer->id]
             );
@@ -339,7 +339,12 @@ class DemoDataSeeder extends Seeder
             unset($data['photo']);
 
             $report = IssueReport::firstOrCreate(
-                ['title' => $data['title']],
+                [
+                    'title' => $data['title'],
+                    'submitted_by' => $demoUser->id,
+                    'equipment_id' => $data['equipment_id'] ?? null,
+                    'vehicle_id' => $data['vehicle_id'] ?? null,
+                ],
                 $data
             );
 
@@ -396,10 +401,9 @@ class DemoDataSeeder extends Seeder
         foreach ($maintenance as $record) {
             MaintenanceRecord::firstOrCreate(
                 [
+                    'work_details' => $record['work_details'],
                     'equipment_id' => $record['equipment_id'] ?? null,
                     'vehicle_id' => $record['vehicle_id'] ?? null,
-                    'maintenance_type' => $record['maintenance_type'],
-                    'scheduled_date' => $record['scheduled_date'],
                 ],
                 $record + ['recorded_by' => $officer->id]
             );

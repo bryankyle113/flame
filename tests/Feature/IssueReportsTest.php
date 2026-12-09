@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\Equipment;
+use App\Models\Inspection;
 use App\Models\IssueReport;
+use App\Models\MaintenanceRecord;
 use App\Models\Role;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
@@ -18,8 +20,11 @@ class IssueReportsTest extends TestCase
     use RefreshDatabase;
 
     private User $officer;
+
     private User $personnel;
+
     private User $otherPersonnel;
+
     private Equipment $equipment;
 
     protected function setUp(): void
@@ -93,6 +98,56 @@ class IssueReportsTest extends TestCase
         $this->actingAs($this->officer)->get(route('issue-reports.photo', $report))->assertOk();
         $this->actingAs($this->otherPersonnel)->get(route('issue-reports.show', $report))->assertForbidden();
         $this->actingAs($this->otherPersonnel)->get(route('issue-reports.photo', $report))->assertForbidden();
+    }
+
+    public function test_report_detail_shows_linked_asset_status_history_and_database_photo(): void
+    {
+        $this->equipment->update([
+            'condition_status' => 'needs_repair',
+            'availability_status' => 'unavailable',
+            'next_inspection_due' => today()->addDays(14),
+        ]);
+
+        $inspection = Inspection::create([
+            'equipment_id' => $this->equipment->id,
+            'scheduled_date' => today()->subDays(2),
+            'inspection_date' => today()->subDays(2),
+            'result' => 'needs_attention',
+            'recorded_by' => $this->officer->id,
+        ]);
+
+        $maintenance = MaintenanceRecord::create([
+            'equipment_id' => $this->equipment->id,
+            'maintenance_type' => 'corrective',
+            'scheduled_date' => today()->subDay(),
+            'status' => 'completed',
+            'work_details' => 'Replaced damaged harness strap.',
+            'recorded_by' => $this->officer->id,
+        ]);
+
+        $report = IssueReport::create([
+            'equipment_id' => $this->equipment->id,
+            'title' => 'Frayed harness strap',
+            'description' => 'The shoulder strap is frayed.',
+            'photo_mime' => 'image/jpeg',
+            'photo_data' => base64_encode('demo-photo'),
+            'report_status' => IssueReport::STATUS_SUBMITTED,
+            'submitted_by' => $this->personnel->id,
+            'submitted_at' => now(),
+        ]);
+
+        $this->actingAs($this->personnel)
+            ->get(route('issue-reports.show', $report))
+            ->assertOk()
+            ->assertSee('Needs Repair')
+            ->assertSee('Unavailable')
+            ->assertSee($this->equipment->next_inspection_due->format('M d, Y'))
+            ->assertSee(route('inspections.show', $inspection))
+            ->assertSee('Needs Attention')
+            ->assertSee(route('maintenance.show', $maintenance))
+            ->assertSee('Completed')
+            ->assertSee('Attached Photo')
+            ->assertSee(route('issue-reports.photo', $report));
     }
 
     public function test_tc03_officer_rejecting_report_requires_remarks(): void

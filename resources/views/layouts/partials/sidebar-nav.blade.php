@@ -9,6 +9,7 @@
 </div>
 
 <nav class="d-flex flex-column gap-1 flex-grow-1">
+    <div class="flame-nav-section-label px-2 pt-2 pb-1">Operations</div>
     <a href="{{ route('dashboard') }}" class="flame-nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
         <i class="bi bi-house-door"></i>
         <span>Dashboard</span>
@@ -43,7 +44,7 @@
     </a>
 
     @if(auth()->user()->isOfficer())
-        <hr class="my-2">
+        <div class="flame-nav-section-label px-2 pt-3 pb-1">Administration</div>
         <a href="{{ route('officer.reports.index') }}" class="flame-nav-link {{ request()->routeIs('officer.reports.*') ? 'active' : '' }}">
             <i class="bi bi-file-earmark-bar-graph"></i>
             <span>Reports</span>

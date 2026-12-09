@@ -23,7 +23,7 @@
 <form method="GET" action="{{ route('supplies.index') }}" class="flame-card p-3 mb-3">
     <div class="row g-2 align-items-end">
         <div class="col-12 col-md-5">
-            <label for="q" class="form-label small text-muted mb-1">Search</label>
+            <label for="q" class="form-label small text-muted mb-1">Search this list</label>
             <input type="text" id="q" name="q" value="{{ $search }}" class="form-control" placeholder="Supply name or category...">
         </div>
         <div class="col-6 col-md-2">
@@ -58,7 +58,7 @@
                     <th>Balance</th>
                     <th>Reorder Threshold</th>
                     <th>Status</th>
-                    <th class="text-end">Actions</th>
+                    <th class="text-end text-nowrap">Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -70,7 +70,7 @@
                             </a>
                         </td>
                         <td class="small text-muted">{{ $supply->category ?: '—' }}</td>
-                        <td class="fw-semibold">{{ $supply->current_balance }} {{ $supply->unit }}</td>
+                        <td class="fw-semibold text-nowrap">{{ $supply->current_balance }} {{ $supply->unit }}</td>
                         <td class="small text-muted">{{ $supply->reorder_threshold }} {{ $supply->unit }}</td>
                         <td>
                             @if($supply->isLowStock())
@@ -79,7 +79,7 @@
                                 <span class="badge bg-success-subtle text-success">In Stock</span>
                             @endif
                         </td>
-                        <td class="text-end">
+                        <td class="text-end text-nowrap">
                             <a href="{{ route('supplies.show', $supply) }}" class="btn btn-sm btn-outline-secondary">Stock In/Out</a>
                             @if(auth()->user()->isOfficer())
                                 <a href="{{ route('supplies.edit', $supply) }}" class="btn btn-sm btn-outline-primary">Edit</a>

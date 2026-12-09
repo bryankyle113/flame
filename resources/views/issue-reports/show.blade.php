@@ -38,6 +38,66 @@
                 <div class="mt-1" style="white-space: pre-line;">{{ $issueReport->description }}</div>
             </div>
 
+            @if($asset)
+                @php
+                    $isEquipment = $issueReport->equipment !== null;
+                    $conditionLabels = $isEquipment ? \App\Models\Equipment::CONDITIONS : \App\Models\Vehicle::CONDITIONS;
+                    $availabilityLabels = $isEquipment ? \App\Models\Equipment::AVAILABILITIES : \App\Models\Vehicle::AVAILABILITIES;
+                    $assetRoute = $isEquipment ? 'equipment.show' : 'vehicles.show';
+                @endphp
+                <div class="border-top pt-3 mb-3">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <h2 class="h6 fw-semibold mb-0">Linked asset</h2>
+                        <a href="{{ route($assetRoute, $asset) }}" class="small text-decoration-none">View asset record</a>
+                    </div>
+                    <div class="row g-2 small">
+                        <div class="col-6">
+                            <div class="text-muted">Condition</div>
+                            <div class="fw-semibold">{{ $conditionLabels[$asset->condition_status] ?? $asset->condition_status }}</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-muted">Availability</div>
+                            <div class="fw-semibold">{{ $availabilityLabels[$asset->availability_status] ?? $asset->availability_status }}</div>
+                        </div>
+                        <div class="col-12">
+                            <div class="text-muted">Next inspection</div>
+                            <div class="fw-semibold">{{ $asset->next_inspection_due?->format('M d, Y') ?? 'Not scheduled' }}</div>
+                        </div>
+                    </div>
+
+                    @if($asset->inspections->isNotEmpty() || $asset->maintenanceRecords->isNotEmpty())
+                        <div class="row g-3 mt-1">
+                            @if($asset->inspections->isNotEmpty())
+                                <div class="col-12 col-md-6">
+                                    <h3 class="small fw-semibold mb-2">Recent inspections</h3>
+                                    @foreach($asset->inspections as $inspection)
+                                        <a href="{{ route('inspections.show', $inspection) }}" class="d-block small text-decoration-none mb-1">
+                                            {{ $inspection->scheduled_date->format('M d, Y') }}
+                                            &middot;
+                                            {{ $inspection->result ? (\App\Models\Inspection::RESULTS[$inspection->result] ?? $inspection->result) : ($inspection->isOverdue() ? 'Overdue' : 'Scheduled') }}
+                                        </a>
+                                    @endforeach
+                                </div>
+                            @endif
+                            @if($asset->maintenanceRecords->isNotEmpty())
+                                <div class="col-12 col-md-6">
+                                    <h3 class="small fw-semibold mb-2">Recent maintenance</h3>
+                                    @foreach($asset->maintenanceRecords as $maintenance)
+                                        <a href="{{ route('maintenance.show', $maintenance) }}" class="d-block small text-decoration-none mb-1">
+                                            {{ $maintenance->scheduled_date?->format('M d, Y') ?? 'Date not set' }}
+                                            &middot;
+                                            {{ \App\Models\MaintenanceRecord::STATUSES[$maintenance->status] ?? ucfirst($maintenance->status) }}
+                                        </a>
+                                    @endforeach
+                                </div>
+                            @endif
+                        </div>
+                    @else
+                        <div class="small text-muted mt-3">No inspection or maintenance history recorded.</div>
+                    @endif
+                </div>
+            @endif
+
             <div class="row g-3 small text-muted border-top pt-3">
                 <div class="col-6">
                     <strong>Submitted by:</strong> {{ $issueReport->submitter?->displayName() }}
@@ -58,7 +118,7 @@
                 @endif
             </div>
 
-            @if($issueReport->photo_path)
+            @if($issueReport->photo_path || $issueReport->photo_data)
                 <div class="mt-4 border-top pt-3">
                     <div class="text-muted small mb-2">Attached Photo</div>
                     <img src="{{ route('issue-reports.photo', $issueReport) }}" alt="Issue attachment" class="img-fluid rounded border" style="max-height: 360px;">

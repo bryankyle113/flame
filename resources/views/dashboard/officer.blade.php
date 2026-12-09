@@ -32,7 +32,7 @@
                     @endif
                 </h2>
                 <p class="small officer-priority-note mb-0">
-                    Based on records entered in FLAME; this does not independently certify real-world operational readiness.
+                    Counts overdue inspections, low-stock supplies, and pending issue reports recorded in FLAME; it does not certify real-world readiness.
                 </p>
             </div>
             <div class="col-12 col-md-5 text-md-end officer-review-queue">
