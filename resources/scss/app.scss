@@ -78,6 +78,14 @@ body {
     min-width: 0;
 }
 
+.flame-header-search {
+    max-width: 460px;
+}
+
+.flame-header-search .form-control {
+    min-width: 0;
+}
+
 .flame-hero-banner {
     background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
     color: #ffffff;
@@ -527,7 +535,11 @@ body {
 
 @media (max-width: 575.98px) {
     .flame-header-start {
-        flex: 0 0 auto !important;
+        flex: 1 1 auto !important;
+        max-width: none;
+    }
+
+    .flame-header-search {
         max-width: none;
     }
 }

@@ -35,15 +35,19 @@
 
         {{-- Main Content Area --}}
         <div class="flex-grow-1 d-flex flex-column min-w-0">
-            <header class="flame-topbar px-3 px-lg-4 d-flex align-items-center justify-content-between gap-3">
+            <header class="flame-topbar px-3 px-lg-4 d-flex align-items-center justify-content-between gap-2 gap-lg-3 flex-wrap flex-sm-nowrap">
                 <div class="flame-header-start d-flex align-items-center gap-2 flex-grow-1">
                     <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-controls="mobileSidebar" aria-label="Open menu">
                         <i class="bi bi-list fs-5"></i>
                     </button>
-                    <form method="GET" action="{{ route('equipment.index') }}" class="flex-grow-1 d-none d-sm-block">
+                    <form method="GET" action="{{ route('search.index') }}" role="search" class="flame-header-search flex-grow-1">
                         <div class="input-group input-group-sm">
                             <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-search"></i></span>
-                            <input type="search" name="q" class="form-control bg-light border-start-0" placeholder="Quick search equipment..." aria-label="Quick search equipment only" value="{{ request()->routeIs('equipment.*') ? request('q') : '' }}">
+                            <input type="search" name="q" class="form-control bg-light border-start-0" placeholder="Search FLAME..." aria-label="Search all FLAME records" value="{{ request()->routeIs('search.index') ? request('q') : '' }}">
+                            <button type="submit" class="btn btn-flame" aria-label="Search all FLAME records">
+                                <i class="bi bi-search" aria-hidden="true"></i>
+                                <span class="visually-hidden">Search</span>
+                            </button>
                         </div>
                     </form>
                 </div>
