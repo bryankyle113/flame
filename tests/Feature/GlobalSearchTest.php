@@ -164,14 +164,29 @@ class GlobalSearchTest extends TestCase
             ->assertSee(route('issue-reports.show', $otherReport));
     }
 
-    public function test_mobile_header_search_has_an_always_visible_submit_control(): void
+    public function test_mobile_header_search_is_compact_and_accessible(): void
     {
         $this->actingAs($this->personnel)
             ->get(route('dashboard'))
             ->assertOk()
             ->assertSee('action="'.route('search.index').'"', false)
+            ->assertSee('id="flameGlobalSearch"', false)
+            ->assertSee('aria-controls="flameGlobalSearch"', false)
+            ->assertSee('aria-expanded="false"', false)
+            ->assertSee('aria-label="Open search"', false)
             ->assertSee('aria-label="Search all FLAME records"', false)
             ->assertSee('Search FLAME...')
-            ->assertDontSee('d-none d-sm-block', false);
+            ->assertSee('type="submit"', false);
+    }
+
+    public function test_mobile_header_search_stays_open_on_search_results(): void
+    {
+        $this->actingAs($this->personnel)
+            ->get(route('search.index', ['q' => 'Beacon']))
+            ->assertOk()
+            ->assertSee('aria-expanded="true"', false)
+            ->assertSee('aria-label="Close search"', false)
+            ->assertSee('flame-header-search flex-grow-1 is-open', false)
+            ->assertSee('value="Beacon"', false);
     }
 }
