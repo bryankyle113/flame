@@ -87,13 +87,17 @@ class DashboardController extends Controller
                 'title' => 'Overdue inspections',
                 'count' => $overdueInspections->count(),
                 'view_url' => route('inspections.index', ['filter' => 'overdue']),
-                'items' => $overdueInspections->take(3)->map(fn (Inspection $inspection) => [
-                    'title' => $inspection->equipment?->name ?? $inspection->vehicle?->name ?? 'Unknown asset',
-                    'subtitle' => $inspection->equipment?->asset_code ?? $inspection->vehicle?->unit_code ?? '',
-                    'status' => (int) $inspection->scheduled_date->diffInDays(today()).'d overdue',
-                    'status_level' => 'urgent',
-                    'url' => route('inspections.show', $inspection),
-                ])->all(),
+                'items' => $overdueInspections->take(3)->map(function (Inspection $inspection) {
+                    $daysLate = (int) $inspection->scheduled_date->diffInDays(today());
+
+                    return [
+                        'title' => $inspection->equipment?->name ?? $inspection->vehicle?->name ?? 'Unknown asset',
+                        'subtitle' => $inspection->equipment?->asset_code ?? $inspection->vehicle?->unit_code ?? '',
+                        'status' => $daysLate.' '.Str::plural('day', $daysLate).' late',
+                        'status_level' => 'urgent',
+                        'url' => route('inspections.show', $inspection),
+                    ];
+                })->all(),
                 'view_label' => $overdueInspections->isEmpty()
                     ? 'View inspections'
                     : 'View all '.$overdueInspections->count().' '.Str::plural('inspection', $overdueInspections->count()),
@@ -128,7 +132,11 @@ class DashboardController extends Controller
                         $issue->equipment?->asset_code ?? $issue->vehicle?->unit_code,
                     ])),
                     'status' => IssueReport::STATUSES[$issue->report_status] ?? $issue->report_status,
-                    'status_level' => 'neutral',
+                    'status_level' => match ($issue->report_status) {
+                        IssueReport::STATUS_SUBMITTED => 'attention',
+                        IssueReport::STATUS_UNDER_REVIEW => 'info',
+                        default => 'neutral',
+                    },
                     'url' => route('issue-reports.show', $issue),
                 ])->all(),
                 'view_label' => $pendingIssues->isEmpty()
@@ -158,6 +166,12 @@ class DashboardController extends Controller
                     MaintenanceRecord::TYPES[$maintenance->maintenance_type] ?? ucfirst($maintenance->maintenance_type),
                 ])),
                 'status' => MaintenanceRecord::STATUSES[$maintenance->status] ?? ucfirst(str_replace('_', ' ', $maintenance->status)),
+                'status_level' => match ($maintenance->status) {
+                    'pending' => 'attention',
+                    'scheduled' => 'scheduled',
+                    'in_progress' => 'info',
+                    default => 'neutral',
+                },
                 'url' => route('maintenance.show', $maintenance),
             ]));
         }
