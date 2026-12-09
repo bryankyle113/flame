@@ -11,6 +11,7 @@ use App\Models\Supply;
 use App\Models\User;
 use App\Models\Vehicle;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -81,57 +82,82 @@ class DashboardController extends Controller
 
         $alertGroups = collect([
             [
+                'key' => 'overdue',
+                'tab_label' => 'Overdue Inspections',
                 'title' => 'Overdue inspections',
-                'level' => 'danger',
-                'icon' => 'bi-calendar-x',
                 'count' => $overdueInspections->count(),
-                'view_url' => route('inspections.index', ['filter' => 'pending']),
+                'view_url' => route('inspections.index', ['filter' => 'overdue']),
                 'items' => $overdueInspections->take(3)->map(fn (Inspection $inspection) => [
-                    'title' => $inspection->assetLabel(),
-                    'subtitle' => 'Scheduled for '.$inspection->scheduled_date->format('M d, Y'),
+                    'title' => $inspection->equipment?->name ?? $inspection->vehicle?->name ?? 'Unknown asset',
+                    'subtitle' => $inspection->equipment?->asset_code ?? $inspection->vehicle?->unit_code ?? '',
+                    'status' => (int) $inspection->scheduled_date->diffInDays(today()).'d overdue',
+                    'status_level' => 'urgent',
                     'url' => route('inspections.show', $inspection),
                 ])->all(),
+                'view_label' => $overdueInspections->isEmpty()
+                    ? 'View inspections'
+                    : 'View all '.$overdueInspections->count().' '.Str::plural('inspection', $overdueInspections->count()),
             ],
             [
+                'key' => 'low_stock',
+                'tab_label' => 'Low Stock',
                 'title' => 'Low-stock supplies',
-                'level' => 'warning',
-                'icon' => 'bi-layers',
                 'count' => $lowStockSupplies->count(),
                 'view_url' => route('supplies.index'),
                 'items' => $lowStockSupplies->take(3)->map(fn (Supply $supply) => [
                     'title' => $supply->name,
-                    'subtitle' => "Balance {$supply->current_balance} {$supply->unit} (threshold: {$supply->reorder_threshold})",
+                    'subtitle' => "{$supply->current_balance} {$supply->unit} on hand · min {$supply->reorder_threshold}",
+                    'status' => 'Low stock',
+                    'status_level' => 'attention',
                     'url' => route('supplies.show', $supply),
                 ])->all(),
+                'view_label' => $lowStockSupplies->isEmpty()
+                    ? 'View supplies'
+                    : 'View all '.$lowStockSupplies->count().' '.Str::plural('supply', $lowStockSupplies->count()),
             ],
             [
+                'key' => 'issues',
+                'tab_label' => 'Issue Reports',
                 'title' => 'Pending issue reports',
-                'level' => 'info',
-                'icon' => 'bi-flag',
                 'count' => $pendingIssues->count(),
                 'view_url' => route('issue-reports.index'),
                 'items' => $pendingIssues->take(3)->map(fn (IssueReport $issue) => [
                     'title' => $issue->title,
-                    'subtitle' => $issue->assetLabel().' • '.$issue->submitted_at->diffForHumans(),
+                    'subtitle' => implode(' · ', array_filter([
+                        $issue->equipment?->name ?? $issue->vehicle?->name,
+                        $issue->equipment?->asset_code ?? $issue->vehicle?->unit_code,
+                    ])),
+                    'status' => IssueReport::STATUSES[$issue->report_status] ?? $issue->report_status,
+                    'status_level' => 'neutral',
                     'url' => route('issue-reports.show', $issue),
                 ])->all(),
+                'view_label' => $pendingIssues->isEmpty()
+                    ? 'View issue reports'
+                    : 'View all '.$pendingIssues->count().' '.Str::plural('report', $pendingIssues->count()),
             ],
-        ])->filter(fn (array $group) => $group['count'] > 0)->values();
+        ])->sortBy(fn (array $group) => array_search($group['key'], ['overdue', 'issues', 'low_stock'], true))->values();
 
         $upcomingSchedule = $upcomingInspections->map(fn (Inspection $inspection) => [
             'scheduled_date' => $inspection->scheduled_date,
+            'category' => 'inspections',
             'type' => 'Inspection',
-            'title' => $inspection->assetLabel(),
-            'subtitle' => 'Scheduled inspection',
+            'title' => $inspection->equipment?->name ?? $inspection->vehicle?->name ?? 'Unknown asset',
+            'subtitle' => $inspection->equipment?->asset_code ?? $inspection->vehicle?->unit_code ?? '',
+            'status' => null,
             'url' => route('inspections.show', $inspection),
         ]);
 
         if ($user->isOfficer()) {
             $upcomingSchedule = $upcomingSchedule->concat($upcomingMaintenance->map(fn (MaintenanceRecord $maintenance) => [
                 'scheduled_date' => $maintenance->scheduled_date,
+                'category' => 'maintenance',
                 'type' => 'Maintenance',
-                'title' => $maintenance->assetLabel(),
-                'subtitle' => ucfirst($maintenance->maintenance_type).' • '.ucfirst(str_replace('_', ' ', $maintenance->status)),
+                'title' => $maintenance->equipment?->name ?? $maintenance->vehicle?->name ?? 'Unknown asset',
+                'subtitle' => implode(' · ', array_filter([
+                    $maintenance->equipment?->asset_code ?? $maintenance->vehicle?->unit_code,
+                    MaintenanceRecord::TYPES[$maintenance->maintenance_type] ?? ucfirst($maintenance->maintenance_type),
+                ])),
+                'status' => MaintenanceRecord::STATUSES[$maintenance->status] ?? ucfirst(str_replace('_', ' ', $maintenance->status)),
                 'url' => route('maintenance.show', $maintenance),
             ]));
         }
