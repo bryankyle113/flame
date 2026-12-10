@@ -195,20 +195,23 @@ account; "Personnel" means the `personnel` account.
 
 ## Recorded demo script (about 6–8 minutes)
 
-1. **Officer login** — show the dashboard: readiness %, overdue inspections,
-   low stock, pending issues, upcoming maintenance.
-2. **Equipment** — search `hose`, open `GFR-EQ-004`, show condition and
-   availability. Mention that edit controls are Officer-only.
-3. **Personnel** — open Maria Santos, show the active assignment.
-4. **Vehicles** — open the Rescue Van (`GFR-V-03`) and show `needs_repair`.
+1. **Officer login** — show the dashboard: readiness %, the attention-needed
+   inspection, low stock, pending issues, upcoming maintenance.
+2. **Equipment** — compare the healthy SCBA (`GFR-EQ-001`) with the unavailable
+   hose (`GFR-EQ-004`) and its attention-needed inspection. Mention that edit
+   controls are Officer-only.
+3. **Personnel** — open the demo Personnel account's profile and show the
+   Duty Crew — Station 1 assignment.
+4. **Vehicles** — open Fire Truck 1 (`GFR-V-01`) and show its upcoming
+   inspection.
 5. **Supplies** — as Personnel, filter low stock, open Medical Gauze Rolls,
    record a Stock Out, and show the updated balance.
-6. **Inspections** — as Personnel, open the overdue SCBA #2 inspection and
-   record a result; show the asset's next due date update.
+6. **Inspections** — as Personnel, open the hose inspection and review its
+   attention-needed result.
 7. **Maintenance** — open the corrective record linked to the hose issue and
    move it to In Progress.
-8. **Issue reports** — open the submitted hose report, show the photo, approve it
-   with an asset-condition update, and show the activity log entry.
+8. **Issue reports** — open the submitted hose report, approve it with an
+   asset-condition update, and show the activity log entry.
 9. **Reports** — apply a date range and export the CSV.
 10. **Activity log** — show the audit trail for the actions just performed.
 11. **Personnel login** — show the Personnel dashboard, submit a new issue report

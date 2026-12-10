@@ -46,8 +46,9 @@ Seeded **only** when `APP_ENV=local` or `APP_ENV=testing`:
 - **Officer:** `officer` / `Officer@1234`
 - **Personnel:** `personnel` / `Personnel@1234`
 
-The local seeder also creates realistic demo equipment, vehicles, supplies,
-inspections, maintenance records, issue reports, and activity logs.
+The local seeder also creates a compact, story-driven set of demo equipment,
+vehicles, supplies, inspections, maintenance records, issue reports, and
+activity logs.
 
 ## Demo / QA Deployment
 
