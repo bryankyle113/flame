@@ -25,7 +25,24 @@ class MaintenanceRecordController extends Controller
             ->with(['equipment', 'vehicle', 'issueReport', 'recorder'])
             ->when(array_key_exists($status, MaintenanceRecord::STATUSES), fn ($q) => $q->where('status', $status))
             ->when(array_key_exists($type, MaintenanceRecord::TYPES), fn ($q) => $q->where('maintenance_type', $type))
-            ->orderByDesc('created_at')
+            ->orderByRaw("CASE status
+                WHEN 'in_progress' THEN 0
+                WHEN 'pending' THEN 1
+                WHEN 'scheduled' THEN 2
+                WHEN 'completed' THEN 3
+                WHEN 'cancelled' THEN 3
+                ELSE 4
+            END")
+            ->orderByRaw("CASE
+                WHEN status IN ('in_progress', 'pending', 'scheduled') AND scheduled_date IS NULL THEN 1
+                ELSE 0
+            END")
+            ->orderByRaw("CASE
+                WHEN status IN ('in_progress', 'pending', 'scheduled') THEN scheduled_date
+                ELSE NULL
+            END")
+            ->orderByRaw('COALESCE(completed_at, updated_at, created_at) DESC')
+            ->orderByDesc('id')
             ->paginate(15)
             ->withQueryString();
 
@@ -94,8 +111,7 @@ class MaintenanceRecordController extends Controller
         Request $request,
         MaintenanceRecord $maintenance,
         EventNotificationService $notifications
-    ): RedirectResponse
-    {
+    ): RedirectResponse {
         $validated = $request->validate([
             'status' => ['required', Rule::in(array_keys(MaintenanceRecord::STATUSES))],
             'work_details' => ['required', 'string', 'max:3000'],

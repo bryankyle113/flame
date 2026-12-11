@@ -204,4 +204,82 @@ class IssueReportsTest extends TestCase
             ])
             ->assertForbidden();
     }
+
+    public function test_issue_report_list_combines_filters_and_sorts_by_severity_then_submission_time(): void
+    {
+        $createReport = function (string $title, string $severity, string $status, $submittedAt): IssueReport {
+            return IssueReport::create([
+                'equipment_id' => $this->equipment->id,
+                'title' => $title,
+                'description' => $title === 'Valve high' ? 'Valve check needed.' : 'Gauge check needed.',
+                'severity' => $severity,
+                'report_status' => $status,
+                'submitted_by' => $this->personnel->id,
+                'submitted_at' => $submittedAt,
+            ]);
+        };
+
+        $highOld = $createReport('Gauge high old', 'high', IssueReport::STATUS_APPROVED, now()->subDays(2));
+        $createReport('Gauge high new', 'high', IssueReport::STATUS_SUBMITTED, now());
+        $createReport('Gauge medium', 'medium', IssueReport::STATUS_APPROVED, now()->subDay());
+        $createReport('Gauge low', 'low', IssueReport::STATUS_APPROVED, now()->subDays(3));
+        $createReport('Valve high', 'high', IssueReport::STATUS_APPROVED, now()->subHours(2));
+
+        $this->actingAs($this->officer)
+            ->get(route('issue-reports.index', [
+                'status' => IssueReport::STATUS_APPROVED,
+                'severity' => 'high',
+                'q' => 'gauge',
+                'sort' => 'severity',
+            ]))
+            ->assertOk()
+            ->assertSee($highOld->title)
+            ->assertDontSee('Gauge high new')
+            ->assertDontSee('Gauge medium')
+            ->assertDontSee('Gauge low')
+            ->assertDontSee('Valve high');
+
+        $this->actingAs($this->officer)
+            ->get(route('issue-reports.index', ['sort' => 'severity']))
+            ->assertOk()
+            ->assertSeeInOrder([
+                'Gauge high new',
+                'Valve high',
+                'Gauge high old',
+                'Gauge medium',
+                'Gauge low',
+            ]);
+    }
+
+    public function test_personnel_issue_report_list_remains_limited_to_their_own_reports_with_filters(): void
+    {
+        $ownReport = IssueReport::create([
+            'equipment_id' => $this->equipment->id,
+            'title' => 'My high report',
+            'description' => 'Own report.',
+            'severity' => 'high',
+            'report_status' => IssueReport::STATUS_APPROVED,
+            'submitted_by' => $this->personnel->id,
+            'submitted_at' => now(),
+        ]);
+        IssueReport::create([
+            'equipment_id' => $this->equipment->id,
+            'title' => 'Other high report',
+            'description' => 'Another personnel report.',
+            'severity' => 'high',
+            'report_status' => IssueReport::STATUS_APPROVED,
+            'submitted_by' => $this->otherPersonnel->id,
+            'submitted_at' => now(),
+        ]);
+
+        $this->actingAs($this->personnel)
+            ->get(route('issue-reports.index', [
+                'severity' => 'high',
+                'status' => IssueReport::STATUS_APPROVED,
+                'sort' => 'severity',
+            ]))
+            ->assertOk()
+            ->assertSee($ownReport->title)
+            ->assertDontSee('Other high report');
+    }
 }

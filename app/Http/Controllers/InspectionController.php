@@ -17,14 +17,29 @@ class InspectionController extends Controller
 {
     public function index(Request $request): View
     {
-        $filter = (string) $request->query('filter', 'pending');
+        $filter = (string) $request->query('filter', 'needs_attention');
+        $filter = in_array($filter, ['needs_attention', 'scheduled', 'recently_completed', 'all'], true)
+            ? $filter
+            : 'needs_attention';
 
         $inspections = Inspection::query()
-            ->with(['equipment', 'vehicle', 'recorder'])
-            ->when($filter === 'pending', fn ($q) => $q->whereNull('inspection_date'))
-            ->when($filter === 'overdue', fn ($q) => $q->whereNull('inspection_date')->where('scheduled_date', '<', today()))
-            ->when($filter === 'completed', fn ($q) => $q->whereNotNull('inspection_date'))
-            ->orderBy('scheduled_date')
+            ->with(['equipment', 'vehicle', 'recorder.personnel'])
+            ->when($filter === 'needs_attention', fn ($q) => $q->where(function ($sub) {
+                $sub->where(function ($overdue) {
+                    $overdue->whereNull('inspection_date')
+                        ->where('scheduled_date', '<', today());
+                })->orWhere(function ($completed) {
+                    $completed->whereNotNull('inspection_date')
+                        ->whereIn('result', ['needs_attention', 'failed']);
+                });
+            }))
+            ->when($filter === 'scheduled', fn ($q) => $q->whereNull('inspection_date')
+                ->where('scheduled_date', '>=', today()))
+            ->when($filter === 'recently_completed', fn ($q) => $q
+                ->whereNotNull('inspection_date')
+                ->orderByDesc('inspection_date'))
+            ->when($filter !== 'recently_completed', fn ($q) => $q->orderBy('scheduled_date'))
+            ->orderByDesc('id')
             ->paginate(15)
             ->withQueryString();
 

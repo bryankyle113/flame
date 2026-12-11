@@ -15,10 +15,10 @@
     @endif
 </div>
 
-<div class="btn-group inspection-filter-group mb-3" role="group" aria-label="Inspection filters">
-    <a href="{{ route('inspections.index', ['filter' => 'pending']) }}" class="btn btn-sm {{ $filter === 'pending' ? 'btn-danger' : 'btn-outline-secondary' }}">Pending</a>
-    <a href="{{ route('inspections.index', ['filter' => 'overdue']) }}" class="btn btn-sm {{ $filter === 'overdue' ? 'btn-danger' : 'btn-outline-secondary' }}">Overdue</a>
-    <a href="{{ route('inspections.index', ['filter' => 'completed']) }}" class="btn btn-sm {{ $filter === 'completed' ? 'btn-danger' : 'btn-outline-secondary' }}">Completed</a>
+<div class="btn-group inspection-filter-group mb-3" role="group" aria-label="Inspection views">
+    <a href="{{ route('inspections.index', ['filter' => 'needs_attention']) }}" class="btn btn-sm {{ $filter === 'needs_attention' ? 'btn-danger' : 'btn-outline-secondary' }}">Needs attention</a>
+    <a href="{{ route('inspections.index', ['filter' => 'scheduled']) }}" class="btn btn-sm {{ $filter === 'scheduled' ? 'btn-danger' : 'btn-outline-secondary' }}">Scheduled</a>
+    <a href="{{ route('inspections.index', ['filter' => 'recently_completed']) }}" class="btn btn-sm {{ $filter === 'recently_completed' ? 'btn-danger' : 'btn-outline-secondary' }}">Recently completed</a>
     <a href="{{ route('inspections.index', ['filter' => 'all']) }}" class="btn btn-sm {{ $filter === 'all' ? 'btn-danger' : 'btn-outline-secondary' }}">All</a>
 </div>
 
@@ -32,6 +32,7 @@
                     <th>Scheduled Date</th>
                     <th>Inspection Date</th>
                     <th>Result / Status</th>
+                    <th>Recorded By</th>
                     <th class="text-end">Actions</th>
                 </tr>
             </thead>
@@ -57,6 +58,7 @@
                                 <span class="badge bg-info-subtle text-info-emphasis">Scheduled</span>
                             @endif
                         </td>
+                        <td class="small text-muted">{{ $inspection->recorder?->displayName() ?? '—' }}</td>
                         <td class="text-end">
                             <a href="{{ route('inspections.show', $inspection) }}" class="btn btn-sm btn-outline-secondary">
                                 {{ ! $inspection->isCompleted() ? 'Record' : 'View' }}
@@ -65,7 +67,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" class="text-center py-4 text-muted">No inspections found for this filter.</td>
+                        <td colspan="6" class="text-center py-4 text-muted">No inspections found for this view.</td>
                     </tr>
                 @endforelse
             </tbody>

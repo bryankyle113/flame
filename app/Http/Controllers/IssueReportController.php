@@ -22,23 +22,31 @@ class IssueReportController extends Controller
     {
         $user = $request->user();
         $status = (string) $request->query('status', '');
+        $severity = (string) $request->query('severity', '');
+        $sort = (string) $request->query('sort', 'newest');
+        $sort = in_array($sort, ['newest', 'severity'], true) ? $sort : 'newest';
         $search = trim((string) $request->query('q', ''));
 
         $reports = IssueReport::query()
             ->with(['equipment', 'vehicle', 'submitter', 'reviewer'])
             ->when(! $user->isOfficer(), fn ($q) => $q->where('submitted_by', $user->id))
             ->when(array_key_exists($status, IssueReport::STATUSES), fn ($q) => $q->where('report_status', $status))
+            ->when(array_key_exists($severity, IssueReport::SEVERITIES), fn ($q) => $q->where('severity', $severity))
             ->when($search !== '', function ($q) use ($search) {
                 $q->where(function ($sub) use ($search) {
                     $sub->whereLike('title', "%{$search}%", caseSensitive: false)
                         ->orWhereLike('description', "%{$search}%", caseSensitive: false);
                 });
             })
+            ->when($sort === 'severity', fn ($q) => $q->orderByRaw(
+                "CASE severity WHEN 'high' THEN 0 WHEN 'medium' THEN 1 WHEN 'low' THEN 2 ELSE 3 END"
+            ))
             ->orderByDesc('submitted_at')
+            ->orderByDesc('id')
             ->paginate(15)
             ->withQueryString();
 
-        return view('issue-reports.index', compact('reports', 'status', 'search'));
+        return view('issue-reports.index', compact('reports', 'status', 'severity', 'sort', 'search'));
     }
 
     public function create(Request $request): View

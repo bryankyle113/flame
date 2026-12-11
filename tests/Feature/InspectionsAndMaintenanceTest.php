@@ -9,6 +9,7 @@ use App\Models\MaintenanceRecord;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\Vehicle;
+use Carbon\Carbon;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -19,8 +20,11 @@ class InspectionsAndMaintenanceTest extends TestCase
     use RefreshDatabase;
 
     private User $officer;
+
     private User $personnel;
+
     private Equipment $equipment;
+
     private Vehicle $vehicle;
 
     protected function setUp(): void
@@ -171,5 +175,116 @@ class InspectionsAndMaintenanceTest extends TestCase
 
         $this->actingAs($this->personnel)->get(route('maintenance.create'))->assertForbidden();
         $this->actingAs($this->personnel)->post(route('maintenance.store'), [])->assertForbidden();
+    }
+
+    public function test_inspection_work_views_cover_attention_scheduled_recent_and_date_boundaries(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-11 12:00:00'));
+
+        $createInspection = function (string $scheduledDate, ?string $inspectionDate = null, ?string $result = null, ?User $recorder = null): Inspection {
+            return Inspection::create([
+                'equipment_id' => $this->equipment->id,
+                'scheduled_date' => $scheduledDate,
+                'inspection_date' => $inspectionDate,
+                'result' => $result,
+                'recorded_by' => ($recorder ?? $this->officer)->id,
+            ]);
+        };
+
+        $overdue = $createInspection('2026-12-10');
+        $scheduledToday = $createInspection('2026-12-11');
+        $scheduledFuture = $createInspection('2026-12-12');
+        $needsAttentionToday = $createInspection('2026-12-10', '2026-12-11', 'needs_attention', $this->personnel);
+        $failedYesterday = $createInspection('2026-12-09', '2026-12-10', 'failed');
+        $passedEarlier = $createInspection('2026-12-08', '2026-12-09', 'passed');
+
+        $this->actingAs($this->officer)
+            ->get(route('inspections.index', ['filter' => 'needs_attention']))
+            ->assertOk()
+            ->assertSee(route('inspections.show', $overdue))
+            ->assertSee(route('inspections.show', $needsAttentionToday))
+            ->assertSee(route('inspections.show', $failedYesterday))
+            ->assertDontSee(route('inspections.show', $scheduledToday))
+            ->assertDontSee(route('inspections.show', $scheduledFuture))
+            ->assertDontSee(route('inspections.show', $passedEarlier));
+
+        $this->actingAs($this->personnel)
+            ->get(route('inspections.index', ['filter' => 'scheduled']))
+            ->assertOk()
+            ->assertSee(route('inspections.show', $scheduledToday))
+            ->assertSee(route('inspections.show', $scheduledFuture))
+            ->assertDontSee(route('inspections.show', $overdue))
+            ->assertDontSee(route('inspections.show', $needsAttentionToday));
+
+        $this->actingAs($this->officer)
+            ->get(route('inspections.index', ['filter' => 'recently_completed']))
+            ->assertOk()
+            ->assertSeeInOrder([
+                route('inspections.show', $needsAttentionToday),
+                route('inspections.show', $failedYesterday),
+                route('inspections.show', $passedEarlier),
+            ])
+            ->assertSee($this->personnel->username)
+            ->assertSee($this->officer->username);
+
+        $this->actingAs($this->officer)
+            ->get(route('inspections.index', ['filter' => 'all']))
+            ->assertOk()
+            ->assertSee(route('inspections.show', $overdue))
+            ->assertSee(route('inspections.show', $scheduledToday))
+            ->assertSee(route('inspections.show', $passedEarlier));
+    }
+
+    public function test_maintenance_list_prioritizes_active_work_and_sorts_dates_with_nulls_last(): void
+    {
+        $createRecord = function (string $status, ?string $scheduledDate = null, ?string $completedAt = null): MaintenanceRecord {
+            $record = MaintenanceRecord::create([
+                'equipment_id' => $this->equipment->id,
+                'maintenance_type' => 'corrective',
+                'scheduled_date' => $scheduledDate,
+                'status' => $status,
+                'work_details' => 'Maintenance test record.',
+                'recorded_by' => $this->officer->id,
+            ]);
+
+            if ($completedAt !== null) {
+                $record->forceFill(['completed_at' => $completedAt])->saveQuietly();
+            }
+
+            return $record;
+        };
+
+        $inProgressSoon = $createRecord('in_progress', today()->addDay()->toDateString());
+        $inProgressUnscheduled = $createRecord('in_progress');
+        $pendingSoon = $createRecord('pending', today()->addDays(2)->toDateString());
+        $pendingUnscheduled = $createRecord('pending');
+        $scheduledToday = $createRecord('scheduled', today()->toDateString());
+        $completedOld = $createRecord('completed', today()->subDays(10)->toDateString(), now()->subDays(2)->toDateTimeString());
+        $cancelled = $createRecord('cancelled', today()->toDateString());
+        $completedNew = $createRecord('completed', today()->subDays(5)->toDateString(), now()->subDay()->toDateTimeString());
+
+        $this->actingAs($this->officer)
+            ->get(route('maintenance.index'))
+            ->assertOk()
+            ->assertSeeInOrder([
+                route('maintenance.show', $inProgressSoon),
+                route('maintenance.show', $inProgressUnscheduled),
+                route('maintenance.show', $pendingSoon),
+                route('maintenance.show', $pendingUnscheduled),
+                route('maintenance.show', $scheduledToday),
+                route('maintenance.show', $cancelled),
+                route('maintenance.show', $completedNew),
+                route('maintenance.show', $completedOld),
+            ]);
+
+        $this->actingAs($this->officer)
+            ->get(route('maintenance.index', ['status' => 'pending', 'type' => 'corrective']))
+            ->assertOk()
+            ->assertSeeInOrder([
+                route('maintenance.show', $pendingSoon),
+                route('maintenance.show', $pendingUnscheduled),
+            ])
+            ->assertDontSee(route('maintenance.show', $inProgressSoon))
+            ->assertDontSee(route('maintenance.show', $completedNew));
     }
 }
