@@ -30,9 +30,25 @@
                 @endforeach
             </select>
         </div>
-        <div class="col-12 col-md-3 d-flex gap-2">
+        <div class="col-12 col-md-3">
+            <label for="severity" class="form-label small text-muted mb-1">Severity</label>
+            <select id="severity" name="severity" class="form-select">
+                <option value="">All severities</option>
+                @foreach(\App\Models\IssueReport::SEVERITIES as $key => $label)
+                    <option value="{{ $key }}" {{ $severity === $key ? 'selected' : '' }}>{{ $label }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="col-12 col-md-3">
+            <label for="sort" class="form-label small text-muted mb-1">Sort by</label>
+            <select id="sort" name="sort" class="form-select">
+                <option value="newest" {{ $sort === 'newest' ? 'selected' : '' }}>Newest first</option>
+                <option value="severity" {{ $sort === 'severity' ? 'selected' : '' }}>Highest severity first</option>
+            </select>
+        </div>
+        <div class="col-12 d-flex gap-2">
             <button type="submit" class="btn btn-secondary flex-grow-1">Filter</button>
-            @if($search !== '' || $status !== '')
+            @if($search !== '' || $status !== '' || $severity !== '' || $sort !== 'newest')
                 <a href="{{ route('issue-reports.index') }}" class="btn btn-outline-secondary">Reset</a>
             @endif
         </div>
@@ -104,7 +120,7 @@
                 @empty
                     <tr>
                         <td colspan="6" class="text-center py-4 text-muted">
-                            @if($search !== '' || $status !== '')
+                            @if($search !== '' || $status !== '' || $severity !== '')
                                 No issue reports match your filter.
                             @else
                                 No issue reports submitted yet.
