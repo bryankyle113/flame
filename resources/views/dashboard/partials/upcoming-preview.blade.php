@@ -1,5 +1,5 @@
-<div class="flame-card dashboard-preview-card p-3 h-100" data-dashboard-filter-panel="schedule">
-    <div class="mb-3">
+<div class="flame-card dashboard-preview-card dashboard-upcoming-card p-3 h-100" data-dashboard-filter-panel="schedule">
+    <div class="dashboard-preview-heading mb-3">
         <h2 class="h6 fw-semibold mb-1">Upcoming schedule</h2>
         <p class="small text-muted mb-0">Next 7 days, grouped by date.</p>
     </div>

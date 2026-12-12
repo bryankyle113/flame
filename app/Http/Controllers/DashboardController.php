@@ -72,13 +72,45 @@ class DashboardController extends Controller
             'active_users' => User::where('account_status', User::STATUS_ACTIVE)->count(),
         ];
 
-        $equipmentRatio = $stats['equipment_total'] > 0
-            ? ($stats['equipment_good'] / $stats['equipment_total'])
-            : 1;
-        $vehicleRatio = $stats['vehicles_total'] > 0
-            ? ($stats['vehicles_available'] / $stats['vehicles_total'])
-            : 1;
-        $stats['readiness_percent'] = (int) round((($equipmentRatio + $vehicleRatio) / 2) * 100);
+        $stats['readiness_categories'] = [
+            'equipment' => [
+                'label' => 'Equipment',
+                'available' => Equipment::where('is_archived', false)
+                    ->where('condition_status', 'good')
+                    ->where('availability_status', 'available')
+                    ->count(),
+                'total' => $stats['equipment_total'],
+            ],
+            'personnel' => [
+                'label' => 'Personnel',
+                'available' => $stats['personnel_available'],
+                'total' => $stats['personnel_total'],
+            ],
+            'vehicles' => [
+                'label' => 'Vehicles',
+                'available' => $stats['vehicles_available'],
+                'total' => $stats['vehicles_total'],
+            ],
+        ];
+
+        $readinessCategoryRatios = [];
+        foreach ($stats['readiness_categories'] as &$category) {
+            $category['ratio'] = $category['total'] > 0
+                ? $category['available'] / $category['total']
+                : null;
+            $category['percent'] = $category['ratio'] === null
+                ? null
+                : (int) round($category['ratio'] * 100);
+
+            if ($category['ratio'] !== null) {
+                $readinessCategoryRatios[] = $category['ratio'];
+            }
+        }
+        unset($category);
+
+        $stats['readiness_percent'] = $readinessCategoryRatios === []
+            ? null
+            : (int) round((array_sum($readinessCategoryRatios) / count($readinessCategoryRatios)) * 100);
 
         $alertGroups = collect([
             [

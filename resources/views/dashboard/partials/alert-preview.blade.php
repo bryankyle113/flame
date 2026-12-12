@@ -2,20 +2,20 @@
     $alertCount = $alertGroups->sum('count');
 @endphp
 
-<div class="flame-card dashboard-preview-card p-3 h-100" data-dashboard-filter-panel="alerts">
-    <div class="mb-3">
+<div class="flame-card dashboard-preview-card dashboard-recent-alerts-card p-3 h-100" data-dashboard-filter-panel="alerts">
+    <div class="dashboard-preview-heading mb-3">
         <h2 class="h6 fw-semibold mb-1">Recent alerts</h2>
         <p class="small text-muted mb-0">Inspections, issue reports and stock needing attention.</p>
     </div>
 
     <div class="dashboard-filter-list mb-3" role="group" aria-label="Filter recent alerts">
         <button type="button" class="dashboard-filter is-active" data-dashboard-filter="all" aria-pressed="true">
-            <span>All Alerts</span>
+            <span>All</span>
             <span class="dashboard-filter-count">{{ $alertCount }}</span>
         </button>
         @foreach($alertGroups as $group)
             <button type="button" class="dashboard-filter" data-dashboard-filter="{{ $group['key'] }}" aria-pressed="false">
-                <span>{{ $group['tab_label'] }}</span>
+                <span>{{ $group['key'] === 'overdue' ? 'Overdue' : ($group['key'] === 'issues' ? 'Issues' : $group['tab_label']) }}</span>
                 <span class="dashboard-filter-count">{{ $group['count'] }}</span>
             </button>
         @endforeach
@@ -31,8 +31,13 @@
             @forelse($group['items'] as $alert)
                 <a href="{{ $alert['url'] }}" class="dashboard-preview-link dashboard-alert-link d-flex align-items-center justify-content-between gap-2 py-2 border-bottom">
                     <span class="min-w-0">
-                        <span class="d-block fw-semibold small text-truncate">{{ $alert['title'] }}</span>
-                        @if($alert['subtitle'] !== '')
+                        <span class="d-block fw-semibold small text-truncate">
+                            {{ $alert['title'] }}
+                            @if($group['key'] === 'overdue' && $alert['subtitle'] !== '')
+                                <span class="fw-normal text-muted"> &middot; {{ $alert['subtitle'] }}</span>
+                            @endif
+                        </span>
+                        @if($alert['subtitle'] !== '' && $group['key'] !== 'overdue')
                             <span class="d-block small text-muted dashboard-preview-subtitle">{{ $alert['subtitle'] }}</span>
                         @endif
                     </span>
