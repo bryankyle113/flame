@@ -275,6 +275,116 @@ body {
     box-shadow: var(--flame-shadow);
 }
 
+.officer-dashboard-header {
+    min-height: 64px;
+}
+
+.officer-dashboard-actions {
+    justify-content: flex-end;
+}
+
+.officer-dashboard-action {
+    display: inline-flex;
+    min-height: 36px;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border: 1px solid var(--flame-border);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--flame-secondary);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    > i {
+        color: var(--flame-muted);
+        font-size: 0.875rem;
+    }
+
+    &:hover {
+        border-color: #cbd2da;
+        background: var(--flame-raised);
+        color: var(--flame-text);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--flame-primary);
+        outline-offset: 2px;
+    }
+}
+
+.officer-readiness-card {
+    box-shadow: none;
+}
+
+.officer-readiness-gauge {
+    position: relative;
+    display: grid;
+    width: 92px;
+    height: 92px;
+    flex: 0 0 92px;
+    place-items: center;
+    border-radius: 50%;
+    background: conic-gradient(#39845b calc(var(--readiness-percent) * 1%), #e7ece8 0);
+    font-variant-numeric: tabular-nums;
+
+    &.is-empty {
+        background: #e7ece8;
+    }
+}
+
+.officer-readiness-gauge::before {
+    position: absolute;
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background: #fff;
+    content: "";
+}
+
+.officer-readiness-gauge-value {
+    position: relative;
+    z-index: 1;
+    color: var(--flame-text);
+    font-size: 1.125rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+.officer-readiness-gauge.is-empty .officer-readiness-gauge-value {
+    max-width: 60px;
+    font-size: 0.7rem;
+    line-height: 1.2;
+}
+
+.officer-readiness-categories {
+    display: grid;
+    gap: 2px;
+}
+
+.officer-readiness-category {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--flame-border);
+    color: var(--flame-secondary);
+    font-size: 0.75rem;
+}
+
+.officer-readiness-category:last-child {
+    border-bottom: 0;
+}
+
+.officer-readiness-category strong {
+    color: var(--flame-text);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
 .officer-dashboard .officer-kpi-value {
     font-variant-numeric: tabular-nums;
 }
@@ -314,37 +424,57 @@ body {
 }
 
 .dashboard-filter-list {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 2px;
     overflow: visible;
-    padding-bottom: 0;
+    padding: 4px;
+    border: 1px solid var(--flame-border);
+    border-radius: 10px;
+    background: var(--flame-raised);
 }
 
 .dashboard-filter {
-    min-height: 36px;
-    gap: 8px;
-    border-color: var(--flame-border);
-    border-radius: 8px;
+    min-height: 30px;
+    gap: 6px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
     color: var(--flame-secondary);
-    padding: 6px 10px;
-    font-size: 0.8125rem;
+    padding: 4px 9px;
+    font-size: 0.75rem;
 
     &:hover {
-        background: var(--flame-raised);
+        background: #fff;
         color: var(--flame-text);
     }
 
     &.is-active {
-        border-color: #e4c1c5;
-        background: var(--flame-soft);
-        color: var(--flame-primary-dark);
+        border-color: var(--flame-border);
+        background: #fff;
+        color: var(--flame-text);
+        box-shadow: 0 1px 2px rgba(24, 35, 48, 0.06);
     }
 }
 
 .dashboard-filter-count {
-    min-width: 20px;
-    border-radius: 5px;
-    padding: 1px 4px;
+    display: inline-grid;
+    min-width: 18px;
+    height: 18px;
+    place-items: center;
+    border-radius: 50%;
+    background: #e9ecef;
+    color: var(--flame-secondary);
+    padding: 0 3px;
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.dashboard-filter.is-active .dashboard-filter-count {
+    background: #f1f3f5;
+    color: var(--flame-text);
 }
 
 .dashboard-preview-link,
@@ -356,8 +486,32 @@ body {
     background: var(--flame-raised);
 }
 
+.dashboard-preview-group {
+    padding-top: 10px;
+}
+
+.dashboard-preview-group:first-of-type {
+    padding-top: 0;
+}
+
 .dashboard-preview-group + .dashboard-preview-group {
+    border-top: 1px solid var(--flame-border);
     border-color: var(--flame-border);
+}
+
+.dashboard-recent-alerts-card .dashboard-alert-link,
+.dashboard-upcoming-card .dashboard-schedule-link {
+    min-height: 44px;
+    border-radius: 0;
+}
+
+.dashboard-recent-alerts-card .dashboard-status.is-urgent {
+    background: #fbebec;
+    color: #962530;
+}
+
+.dashboard-alert-link {
+    min-height: 42px;
 }
 
 .dashboard-date-heading {
@@ -367,6 +521,11 @@ body {
 .dashboard-alert-link,
 .dashboard-preview-link {
     border-radius: 9px;
+}
+
+.dashboard-recent-alerts-card .dashboard-alert-link,
+.dashboard-upcoming-card .dashboard-schedule-link {
+    border-radius: 0;
 }
 
 .flame-card,
@@ -638,6 +797,8 @@ button:focus-visible {
 
 .table-responsive > .flame-data-table {
     min-width: 48rem;
+    --bs-table-bg: #fff;
+    --bs-table-hover-bg: #f8f9fa;
 }
 
 .table-responsive > .flame-data-table--issues,
@@ -670,6 +831,15 @@ button:focus-visible {
 
 .flame-data-table > tbody > tr {
     height: 64px;
+}
+
+.flame-data-table > tbody > tr > * {
+    background-color: #fff;
+    border-bottom-color: var(--flame-border);
+}
+
+.table-hover.flame-data-table > tbody > tr:hover > * {
+    --bs-table-bg-state: #f8f9fa;
 }
 
 .flame-data-table .badge {
@@ -854,6 +1024,25 @@ button:focus-visible {
 
     .dashboard-filter {
         min-height: 40px;
+    }
+
+    .officer-dashboard-actions {
+        justify-content: flex-start;
+        width: 100%;
+    }
+
+    .officer-dashboard-action {
+        min-height: 40px;
+    }
+
+    .dashboard-filter-list {
+        display: flex;
+        width: 100%;
+    }
+
+    .dashboard-filter {
+        flex: 1 1 auto;
+        justify-content: center;
     }
 
     .inspection-filter-group {

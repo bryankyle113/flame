@@ -8,21 +8,36 @@
         $totalFlags = $stats['overdue_inspections'] + $stats['supplies_low'] + $stats['pending_issues'];
     @endphp
 
-    <div class="mb-4">
-        <div class="text-muted small mb-1">Station overview</div>
-        <h1 class="h3 fw-semibold mb-1">Station dashboard</h1>
-        <div class="text-muted small">{{ now()->format('l, F j, Y') }} &bull; Gaffud Fire &amp; Rescue Brigade</div>
+    <div class="officer-dashboard-header d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <div class="text-muted small mb-1">Station overview</div>
+            <h1 class="h3 fw-semibold mb-1">Station dashboard</h1>
+            <div class="text-muted small">{{ now()->format('l, F j, Y') }} &bull; Gaffud Fire &amp; Rescue Brigade</div>
+        </div>
+        <nav class="officer-dashboard-actions d-flex flex-wrap gap-2" aria-label="Quick actions">
+            <a href="{{ route('issue-reports.create') }}" class="officer-dashboard-action">
+                <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>Report Issue
+            </a>
+            <a href="{{ route('inspections.create') }}" class="officer-dashboard-action">
+                <i class="bi bi-clipboard-check" aria-hidden="true"></i>Schedule Inspection
+            </a>
+            <a href="{{ route('maintenance.create') }}" class="officer-dashboard-action">
+                <i class="bi bi-wrench-adjustable" aria-hidden="true"></i>New Maintenance
+            </a>
+            <a href="{{ route('supplies.transactions') }}" class="officer-dashboard-action">
+                <i class="bi bi-clock-history" aria-hidden="true"></i>Stock Ledger
+            </a>
+        </nav>
     </div>
 
-    {{-- Station readiness summary --}}
-    <div class="flame-hero-banner officer-priority-card {{ $totalFlags > 0 ? 'has-attention' : 'all-clear' }} p-4 mb-4">
-        <div class="row align-items-center g-3">
-            <div class="col-12">
+    <div class="row g-3 align-items-stretch mb-4">
+        <div class="col-12 col-lg-7">
+            <section class="flame-hero-banner officer-priority-card {{ $totalFlags > 0 ? 'has-attention' : 'all-clear' }} p-4 h-100" aria-labelledby="officer-alert-summary-title">
                 <div class="small officer-priority-label mb-2">
                     <span class="officer-status-dot {{ $totalFlags > 0 ? 'is-urgent' : 'is-clear' }}" aria-hidden="true"></span>
-                    Record status
+                    Alert summary
                 </div>
-                <h2 class="h4 fw-semibold mb-2 officer-priority-title">
+                <h2 id="officer-alert-summary-title" class="h4 fw-semibold mb-3 officer-priority-title">
                     @if($totalFlags === 0)
                         No open alerts need attention
                     @elseif($totalFlags === 1)
@@ -42,7 +57,44 @@
                         {{ $stats['pending_issues'] }} {{ \Illuminate\Support\Str::plural('pending issue report', $stats['pending_issues']) }}
                     </a>
                 </div>
-            </div>
+            </section>
+        </div>
+
+        <div class="col-12 col-lg-5">
+            <section class="flame-card officer-readiness-card p-4 h-100" aria-labelledby="officer-readiness-title">
+                <div class="d-flex align-items-center justify-content-between gap-3">
+                    <div>
+                        <div class="small text-muted mb-1">Station readiness</div>
+                        <h2 id="officer-readiness-title" class="h6 fw-semibold mb-0">FLAME-recorded data</h2>
+                    </div>
+                    <div
+                        class="officer-readiness-gauge{{ $stats['readiness_percent'] === null ? ' is-empty' : '' }}"
+                        style="--readiness-percent: {{ $stats['readiness_percent'] ?? 0 }}"
+                        role="img"
+                        aria-label="{{ $stats['readiness_percent'] === null ? 'No data for station readiness' : 'Station readiness '.$stats['readiness_percent'].' percent based on FLAME-recorded data' }}"
+                    >
+                        <span class="officer-readiness-gauge-value">
+                            {{ $stats['readiness_percent'] === null ? 'No data' : $stats['readiness_percent'].'%' }}
+                        </span>
+                    </div>
+                </div>
+                <div class="officer-readiness-categories mt-3">
+                    @foreach($stats['readiness_categories'] as $category)
+                        <div class="officer-readiness-category">
+                            <span>{{ $category['label'] }}</span>
+                            <strong>
+                                {{ $category['available'] }} / {{ $category['total'] }}
+                                @if($category['percent'] !== null)
+                                    <span class="text-muted">({{ $category['percent'] }}%)</span>
+                                @else
+                                    <span class="text-muted">(No records)</span>
+                                @endif
+                            </strong>
+                        </div>
+                    @endforeach
+                </div>
+                <p class="small text-muted mb-0 mt-3">Based on FLAME-recorded data only; not a readiness certification.</p>
+            </section>
         </div>
     </div>
 
@@ -113,48 +165,7 @@
         </div>
     </div>
 
-    {{-- Quick Access --}}
-    <h2 class="h6 fw-bold mb-3">Quick Access</h2>
-    <div class="row g-3 mb-4">
-        <div class="col-12 col-sm-6 col-xl-3">
-            <a href="{{ route('issue-reports.create') }}" class="flame-card p-3 d-flex align-items-center justify-content-between text-decoration-none text-dark">
-                <div class="d-flex align-items-center gap-3">
-                    <span class="flame-kpi-icon officer-card-icon-legacy" aria-hidden="true"><i class="bi bi-exclamation-triangle"></i></span>
-                    <span class="fw-semibold small">Report Issue</span>
-                </div>
-                <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
-            </a>
-        </div>
-        <div class="col-12 col-sm-6 col-xl-3">
-            <a href="{{ route('inspections.create') }}" class="flame-card p-3 d-flex align-items-center justify-content-between text-decoration-none text-dark">
-                <div class="d-flex align-items-center gap-3">
-                    <span class="flame-kpi-icon officer-card-icon-legacy" aria-hidden="true"><i class="bi bi-clipboard-check"></i></span>
-                    <span class="fw-semibold small">Schedule Inspection</span>
-                </div>
-                <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
-            </a>
-        </div>
-        <div class="col-12 col-sm-6 col-xl-3">
-            <a href="{{ route('maintenance.create') }}" class="flame-card p-3 d-flex align-items-center justify-content-between text-decoration-none text-dark">
-                <div class="d-flex align-items-center gap-3">
-                    <span class="flame-kpi-icon officer-card-icon-legacy" aria-hidden="true"><i class="bi bi-wrench-adjustable"></i></span>
-                    <span class="fw-semibold small">New Maintenance</span>
-                </div>
-                <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
-            </a>
-        </div>
-        <div class="col-12 col-sm-6 col-xl-3">
-            <a href="{{ route('supplies.transactions') }}" class="flame-card p-3 d-flex align-items-center justify-content-between text-decoration-none text-dark">
-                <div class="d-flex align-items-center gap-3">
-                    <span class="flame-kpi-icon officer-card-icon-legacy" aria-hidden="true"><i class="bi bi-clock-history"></i></span>
-                    <span class="fw-semibold small">Supply Stock Ledger</span>
-                </div>
-                <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
-            </a>
-        </div>
-    </div>
-
-    {{-- Prioritized alerts and grouped schedule --}}
+    {{-- Recent alerts and grouped schedule --}}
     <div class="row g-3 mb-4">
         <div class="col-12 col-lg-7">
             @include('dashboard.partials.alert-preview')

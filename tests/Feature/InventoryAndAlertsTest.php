@@ -6,9 +6,11 @@ use App\Models\Equipment;
 use App\Models\Inspection;
 use App\Models\IssueReport;
 use App\Models\MaintenanceRecord;
+use App\Models\Personnel as PersonnelRecord;
 use App\Models\Role;
 use App\Models\Supply;
 use App\Models\User;
+use App\Models\Vehicle;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -152,6 +154,130 @@ class InventoryAndAlertsTest extends TestCase
         $response->assertSee('2 days late');
     }
 
+    public function test_officer_dashboard_readiness_averages_available_category_percentages(): void
+    {
+        Equipment::create([
+            'asset_code' => 'EQ-READY-01',
+            'name' => 'Available Pump',
+            'category' => 'Pump',
+            'condition_status' => 'good',
+            'availability_status' => 'available',
+        ]);
+        Equipment::create([
+            'asset_code' => 'EQ-READY-02',
+            'name' => 'Unavailable Pump',
+            'category' => 'Pump',
+            'condition_status' => 'good',
+            'availability_status' => 'unavailable',
+        ]);
+        Equipment::create([
+            'asset_code' => 'EQ-READY-03',
+            'name' => 'Damaged Pump',
+            'category' => 'Pump',
+            'condition_status' => 'needs_repair',
+            'availability_status' => 'available',
+        ]);
+        Equipment::create([
+            'asset_code' => 'EQ-READY-04',
+            'name' => 'Archived Pump',
+            'category' => 'Pump',
+            'condition_status' => 'good',
+            'availability_status' => 'available',
+            'is_archived' => true,
+        ]);
+
+        foreach ([
+            ['Available Member', 'available', true],
+            ['On Duty Member', 'on_duty', true],
+            ['Unavailable Member', 'unavailable', true],
+            ['Inactive Member', 'available', false],
+        ] as [$name, $availability, $isActive]) {
+            PersonnelRecord::create([
+                'full_name' => $name,
+                'availability_status' => $availability,
+                'is_active' => $isActive,
+            ]);
+        }
+
+        Vehicle::create([
+            'unit_code' => 'ENG-READY-01',
+            'name' => 'Available Engine',
+            'vehicle_type' => 'Pumper',
+            'condition_status' => 'needs_repair',
+            'availability_status' => 'available',
+        ]);
+        Vehicle::create([
+            'unit_code' => 'ENG-READY-02',
+            'name' => 'Unavailable Engine',
+            'vehicle_type' => 'Pumper',
+            'condition_status' => 'good',
+            'availability_status' => 'unavailable',
+        ]);
+        Vehicle::create([
+            'unit_code' => 'ENG-READY-03',
+            'name' => 'Archived Engine',
+            'vehicle_type' => 'Pumper',
+            'condition_status' => 'good',
+            'availability_status' => 'available',
+            'is_archived' => true,
+        ]);
+
+        $response = $this->actingAs($this->officer)->get(route('dashboard'));
+
+        $response->assertOk()
+            ->assertSeeText('Station readiness')
+            ->assertSeeText('50%')
+            ->assertSeeText('Equipment')
+            ->assertSeeText('1 / 3')
+            ->assertSeeText('(33%)')
+            ->assertSeeText('Personnel')
+            ->assertSeeText('2 / 3')
+            ->assertSeeText('(67%)')
+            ->assertSeeText('Vehicles')
+            ->assertSeeText('1 / 2')
+            ->assertSeeText('(50%)')
+            ->assertSeeText('Based on FLAME-recorded data only; not a readiness certification.');
+    }
+
+    public function test_officer_dashboard_shows_no_data_when_all_readiness_categories_are_empty(): void
+    {
+        $this->actingAs($this->officer)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSeeText('No data')
+            ->assertSeeText('Equipment')
+            ->assertSeeText('0 / 0')
+            ->assertSeeText('(No records)')
+            ->assertSeeText('Personnel')
+            ->assertSeeText('Vehicles');
+    }
+
+    public function test_officer_dashboard_averages_only_readiness_categories_with_records(): void
+    {
+        PersonnelRecord::create([
+            'full_name' => 'Available Member',
+            'availability_status' => 'available',
+            'is_active' => true,
+        ]);
+        PersonnelRecord::create([
+            'full_name' => 'Unavailable Member',
+            'availability_status' => 'unavailable',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($this->officer)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSeeText('50%')
+            ->assertSeeText('Equipment')
+            ->assertSeeText('0 / 0')
+            ->assertSeeText('(No records)')
+            ->assertSeeText('Personnel')
+            ->assertSeeText('1 / 2')
+            ->assertSeeText('(50%)')
+            ->assertSeeText('Vehicles');
+    }
+
     public function test_officer_dashboard_groups_priority_alerts_and_date_schedules(): void
     {
         Supply::create([
@@ -224,8 +350,8 @@ class InventoryAndAlertsTest extends TestCase
             ->assertSee('1 day late')
             ->assertSee('Submitted')
             ->assertSee('Under Review')
-            ->assertSee('All Alerts')
-            ->assertSee('Overdue Inspections')
+            ->assertSee('All')
+            ->assertSee('Overdue')
             ->assertSee('Issue Reports')
             ->assertSee('Low Stock')
             ->assertSee('data-dashboard-filter="all"', false)
@@ -247,7 +373,7 @@ class InventoryAndAlertsTest extends TestCase
         $this->assertStringContainsString('dashboard-status is-scheduled', $html);
         $this->assertStringContainsString('dashboard-status is-attention', $html);
         $this->assertStringContainsString('dashboard-status is-info', $html);
-        $quickAccessPosition = strpos($html, 'Quick Access');
+        $quickAccessPosition = strpos($html, 'Report Issue');
         $alertsPosition = strpos($html, 'Recent alerts');
         $schedulePosition = strpos($html, 'Upcoming schedule');
         $this->assertLessThan($alertsPosition, $quickAccessPosition);

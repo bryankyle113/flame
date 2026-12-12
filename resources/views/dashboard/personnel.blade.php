@@ -14,7 +14,7 @@
         <div class="col-12 col-md-7">
             <div class="small opacity-75 mb-1">
                 <i class="bi bi-circle-fill text-success me-1" style="font-size: 0.55rem;"></i>
-                Station Preparedness
+                Operational notice
             </div>
             <h2 class="h5 fw-bold mb-1">Urgent safety issues must still be reported verbally</h2>
             <p class="small opacity-75 mb-0">
@@ -22,11 +22,21 @@
             </p>
         </div>
         <div class="col-12 col-md-5 text-md-end">
-            <div class="small opacity-75">Overall Preparedness</div>
-            <div class="display-6 fw-bold mb-1">{{ $stats['readiness_percent'] }}%</div>
-            <div class="progress bg-white bg-opacity-25 mb-2 ms-md-auto" style="height: 6px; max-width: 220px;">
-                <div class="progress-bar bg-white" role="progressbar" style="width: {{ $stats['readiness_percent'] }}%;" aria-valuenow="{{ $stats['readiness_percent'] }}" aria-valuemin="0" aria-valuemax="100"></div>
+            <div class="small opacity-75">FLAME-recorded station readiness</div>
+            <div class="display-6 fw-bold mb-1">
+                {{ $stats['readiness_percent'] === null ? 'No data' : $stats['readiness_percent'].'%' }}
             </div>
+            @if($stats['readiness_percent'] !== null)
+                <div class="progress bg-white bg-opacity-25 mb-2 ms-md-auto" style="height: 6px; max-width: 220px;">
+                    <div class="progress-bar bg-white" role="progressbar" style="width: {{ $stats['readiness_percent'] }}%;" aria-valuenow="{{ $stats['readiness_percent'] }}" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+            @endif
+            <div class="small opacity-75 mb-2">
+                @foreach($stats['readiness_categories'] as $category)
+                    {{ $category['label'] }} {{ $category['available'] }}/{{ $category['total'] }}{{ $category['percent'] === null ? '' : ' ('.$category['percent'].'%)' }}@if(! $loop->last) &bull; @endif
+                @endforeach
+            </div>
+            <div class="small opacity-75 mb-2">Based on FLAME-recorded data only; not a readiness certification.</div>
             <a href="{{ route('issue-reports.create') }}" class="btn btn-sm btn-light text-danger fw-semibold">
                 <i class="bi bi-exclamation-triangle me-1"></i>Report an Issue
             </a>
