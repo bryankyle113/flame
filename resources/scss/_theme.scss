@@ -595,12 +595,166 @@ button:focus-visible {
 }
 
 .inspection-filter-group {
+    display: flex;
     flex-wrap: wrap;
     gap: 8px;
+    align-items: center;
 }
 
 .inspection-filter-group > .btn {
     border-radius: 8px !important;
+}
+
+.flame-page-heading {
+    min-height: 56px;
+}
+
+.flame-list-filters {
+    border-radius: 12px;
+    box-shadow: none;
+}
+
+.flame-list-filters .form-label {
+    margin-bottom: 6px !important;
+    color: var(--flame-secondary);
+    font-weight: 500;
+}
+
+.flame-list-filters .form-check {
+    display: flex;
+    min-height: 40px;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 0 !important;
+    padding-left: 1.75rem;
+}
+
+.flame-table-meta {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    padding: 8px 16px;
+}
+
+.table-responsive > .flame-data-table {
+    min-width: 48rem;
+}
+
+.table-responsive > .flame-data-table--issues,
+.table-responsive > .flame-data-table--inspections,
+.table-responsive > .flame-data-table--maintenance {
+    min-width: 64rem;
+}
+
+.table-responsive > .flame-data-table--equipment {
+    min-width: 66rem;
+}
+
+.table-responsive > .flame-data-table--vehicles,
+.table-responsive > .flame-data-table--supplies {
+    min-width: 68rem;
+}
+
+.flame-data-table > :not(caption) > * > * {
+    padding: 15px 16px;
+}
+
+.flame-data-table > thead > tr > th {
+    padding-block: 12px;
+    color: var(--flame-muted);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+}
+
+.flame-data-table > tbody > tr {
+    height: 64px;
+}
+
+.flame-data-table .badge {
+    padding: 6px 9px;
+}
+
+.flame-asset-cell {
+    display: flex;
+    min-width: 220px;
+    align-items: center;
+    gap: 10px;
+}
+
+.flame-asset-icon {
+    display: inline-flex;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--flame-border);
+    border-radius: 8px;
+    background: var(--flame-raised);
+    color: var(--flame-secondary);
+    font-size: 0.875rem;
+}
+
+.flame-report-actions {
+    align-items: center;
+}
+
+.flame-report-panel {
+    box-shadow: none;
+}
+
+.flame-report-group-title {
+    color: var(--flame-secondary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.flame-report-group-title span {
+    color: var(--flame-muted);
+    font-weight: 400;
+}
+
+.flame-report-metrics li,
+.flame-report-metric-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--flame-border);
+}
+
+.flame-report-metrics li:last-child,
+.flame-report-metric-row:last-child {
+    border-bottom: 0;
+}
+
+.flame-report-metrics span,
+.flame-report-metric-row span {
+    color: var(--flame-secondary);
+}
+
+.flame-report-metrics strong,
+.flame-report-metric-row strong {
+    color: var(--flame-text);
+    font-variant-numeric: tabular-nums;
+}
+
+.officer-dashboard .officer-priority-card {
+    border-radius: 12px;
+    box-shadow: none;
+}
+
+.officer-dashboard .officer-kpi-card {
+    min-height: 148px;
+    border-radius: 12px;
+    box-shadow: none;
+}
+
+.officer-dashboard .officer-quick-link {
+    border-radius: 12px;
 }
 
 .flame-auth-content .card {
@@ -708,6 +862,14 @@ button:focus-visible {
 
     .inspection-filter-group > .btn {
         min-height: 40px;
+    }
+
+    .flame-report-actions {
+        width: 100%;
+    }
+
+    .flame-report-actions > .btn {
+        flex: 1 1 auto;
     }
 
     .dashboard-alert-link {

@@ -3,9 +3,9 @@
 @section('title', 'Personnel')
 
 @section('content')
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+<div class="flame-page-heading d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
-        <h1 class="h3 fw-bold mb-1">Personnel</h1>
+        <h1 class="h3 fw-semibold mb-1">Personnel</h1>
         <p class="text-muted small mb-0">Brigade members, availability, and duty assignments.</p>
     </div>
     @if(auth()->user()->isOfficer())
@@ -15,13 +15,13 @@
     @endif
 </div>
 
-<form method="GET" action="{{ route('personnel.index') }}" class="flame-card p-3 mb-3">
-    <div class="row g-2 align-items-end">
-        <div class="col-12 col-md-5">
-            <label for="q" class="form-label small text-muted mb-1">Search this list</label>
-            <input type="text" id="q" name="q" value="{{ $search }}" class="form-control" placeholder="Full name, badge number, rank/position...">
+<form method="GET" action="{{ route('personnel.index') }}" class="flame-card flame-list-filters p-3 mb-3">
+    <div class="row g-3 align-items-end">
+        <div class="col-12 col-lg-5">
+            <label for="q" class="form-label small text-muted mb-1">Search</label>
+            <input type="text" id="q" name="q" value="{{ $search }}" class="form-control" placeholder="Name, badge number, or rank/position">
         </div>
-        <div class="col-6 col-md-3">
+        <div class="col-6 col-lg-3">
             <label for="availability" class="form-label small text-muted mb-1">Availability</label>
             <select id="availability" name="availability" class="form-select">
                 <option value="">All statuses</option>
@@ -30,13 +30,13 @@
                 @endforeach
             </select>
         </div>
-        <div class="col-6 col-md-2">
-            <div class="form-check mt-4">
+        <div class="col-6 col-lg-2">
+            <div class="form-check mb-2">
                 <input class="form-check-input" type="checkbox" id="inactive" name="inactive" value="1" {{ $showInactive ? 'checked' : '' }}>
                 <label class="form-check-label small" for="inactive">Inactive</label>
             </div>
         </div>
-        <div class="col-12 col-md-2 d-flex gap-2">
+        <div class="col-12 col-lg-2 d-flex gap-2">
             <button type="submit" class="btn btn-secondary flex-grow-1">Filter</button>
             @if($search !== '' || $availability !== '' || $showInactive)
                 <a href="{{ route('personnel.index') }}" class="btn btn-outline-secondary">Reset</a>
@@ -47,7 +47,7 @@
 
 <div class="flame-card overflow-hidden">
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle flame-data-table mb-0">
             <thead class="table-light">
                 <tr>
                     <th class="text-nowrap">Badge No.</th>

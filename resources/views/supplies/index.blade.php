@@ -3,12 +3,12 @@
 @section('title', 'Supplies & Inventory')
 
 @section('content')
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+<div class="flame-page-heading d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
-        <h1 class="h3 fw-bold mb-1">Supplies &amp; Inventory</h1>
+        <h1 class="h3 fw-semibold mb-1">Supplies &amp; Inventory</h1>
         <p class="text-muted small mb-0">Consumable supplies, current stock balances, and reorder thresholds.</p>
     </div>
-    <div class="d-flex gap-2">
+    <div class="flame-report-actions d-flex flex-wrap gap-2">
         <a href="{{ route('supplies.transactions') }}" class="btn btn-outline-secondary">
             <i class="bi bi-clock-history me-1"></i>Stock Ledger
         </a>
@@ -20,25 +20,25 @@
     </div>
 </div>
 
-<form method="GET" action="{{ route('supplies.index') }}" class="flame-card p-3 mb-3">
-    <div class="row g-2 align-items-end">
-        <div class="col-12 col-md-5">
-            <label for="q" class="form-label small text-muted mb-1">Search this list</label>
-            <input type="text" id="q" name="q" value="{{ $search }}" class="form-control" placeholder="Supply name or category...">
+<form method="GET" action="{{ route('supplies.index') }}" class="flame-card flame-list-filters p-3 mb-3">
+    <div class="row g-3 align-items-end">
+        <div class="col-12 col-lg-5">
+            <label for="q" class="form-label small text-muted mb-1">Search</label>
+            <input type="text" id="q" name="q" value="{{ $search }}" class="form-control" placeholder="Supply name or category">
         </div>
-        <div class="col-6 col-md-2">
-            <div class="form-check mt-4">
+        <div class="col-6 col-lg-2">
+            <div class="form-check mb-2">
                 <input class="form-check-input" type="checkbox" id="low_stock" name="low_stock" value="1" {{ $lowOnly ? 'checked' : '' }}>
                 <label class="form-check-label small" for="low_stock">Low stock only</label>
             </div>
         </div>
-        <div class="col-6 col-md-2">
-            <div class="form-check mt-4">
+        <div class="col-6 col-lg-2">
+            <div class="form-check mb-2">
                 <input class="form-check-input" type="checkbox" id="archived" name="archived" value="1" {{ $showArchived ? 'checked' : '' }}>
                 <label class="form-check-label small" for="archived">Archived</label>
             </div>
         </div>
-        <div class="col-12 col-md-3 d-flex gap-2">
+        <div class="col-12 col-lg-3 d-flex gap-2">
             <button type="submit" class="btn btn-secondary flex-grow-1">Filter</button>
             @if($search !== '' || $lowOnly || $showArchived)
                 <a href="{{ route('supplies.index') }}" class="btn btn-outline-secondary">Reset</a>
@@ -48,9 +48,9 @@
 </form>
 
 <div class="flame-card overflow-hidden">
-    <div class="px-3 py-2 border-bottom text-muted small">{{ $supplies->total() }} supply record(s) found</div>
+    <div class="flame-table-meta border-bottom text-muted small">{{ $supplies->total() }} supply record(s) found</div>
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle flame-data-table flame-data-table--supplies mb-0">
             <thead class="table-light">
                 <tr>
                     <th>Supply Name</th>

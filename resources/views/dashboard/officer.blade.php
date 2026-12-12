@@ -49,7 +49,7 @@
     {{-- 4 KPI Cards --}}
     <div class="row g-3 mb-4">
         <div class="col-6 col-xl-3">
-            <div class="flame-card p-3 h-100 d-flex flex-column justify-content-between">
+            <div class="flame-card officer-kpi-card p-3 h-100 d-flex flex-column justify-content-between">
                 <div class="d-flex justify-content-between align-items-start mb-3">
                     <span class="flame-kpi-icon officer-card-icon-legacy" aria-hidden="true"><i class="bi bi-box-seam"></i></span>
                     <a href="{{ route('equipment.index') }}" class="flame-arrow-btn officer-kpi-arrow-legacy" aria-label="View equipment"><i class="bi bi-arrow-right" aria-hidden="true"></i></a>
@@ -65,7 +65,7 @@
         </div>
 
         <div class="col-6 col-xl-3">
-            <div class="flame-card p-3 h-100 d-flex flex-column justify-content-between">
+            <div class="flame-card officer-kpi-card p-3 h-100 d-flex flex-column justify-content-between">
                 <div class="d-flex justify-content-between align-items-start mb-3">
                     <span class="flame-kpi-icon officer-card-icon-legacy" aria-hidden="true"><i class="bi bi-people"></i></span>
                     <a href="{{ route('personnel.index') }}" class="flame-arrow-btn officer-kpi-arrow-legacy" aria-label="View personnel"><i class="bi bi-arrow-right" aria-hidden="true"></i></a>
@@ -81,7 +81,7 @@
         </div>
 
         <div class="col-6 col-xl-3">
-            <div class="flame-card p-3 h-100 d-flex flex-column justify-content-between">
+            <div class="flame-card officer-kpi-card p-3 h-100 d-flex flex-column justify-content-between">
                 <div class="d-flex justify-content-between align-items-start mb-3">
                     <span class="flame-kpi-icon officer-card-icon-legacy" aria-hidden="true"><i class="bi bi-truck"></i></span>
                     <a href="{{ route('vehicles.index') }}" class="flame-arrow-btn officer-kpi-arrow-legacy" aria-label="View vehicles"><i class="bi bi-arrow-right" aria-hidden="true"></i></a>
@@ -97,7 +97,7 @@
         </div>
 
         <div class="col-6 col-xl-3">
-            <div class="flame-card p-3 h-100 d-flex flex-column justify-content-between">
+            <div class="flame-card officer-kpi-card p-3 h-100 d-flex flex-column justify-content-between">
                 <div class="d-flex justify-content-between align-items-start mb-3">
                     <span class="flame-kpi-icon officer-card-icon-legacy" aria-hidden="true"><i class="bi bi-layers"></i></span>
                     <a href="{{ route('supplies.index') }}" class="flame-arrow-btn officer-kpi-arrow-legacy" aria-label="View supplies"><i class="bi bi-arrow-right" aria-hidden="true"></i></a>
