@@ -3,9 +3,9 @@
 @section('title', auth()->user()->isOfficer() ? 'Issue Reports Queue' : 'My Submissions')
 
 @section('content')
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+<div class="flame-page-heading d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
-        <h1 class="h3 fw-bold mb-1">{{ auth()->user()->isOfficer() ? 'Issue Reports Review Queue' : 'My Issue Submissions' }}</h1>
+        <h1 class="h3 fw-semibold mb-1">{{ auth()->user()->isOfficer() ? 'Issue Reports Review Queue' : 'My Issue Submissions' }}</h1>
         <p class="text-muted small mb-0">
             {{ auth()->user()->isOfficer() ? 'Review reported equipment and vehicle issues submitted by brigade members.' : 'Track the status and Officer review remarks for your submitted reports.' }}
         </p>
@@ -15,13 +15,13 @@
     </a>
 </div>
 
-<form method="GET" action="{{ route('issue-reports.index') }}" class="flame-card p-3 mb-3">
-    <div class="row g-2 align-items-end">
-        <div class="col-12 col-md-6">
-            <label for="q" class="form-label small text-muted mb-1">Search this list</label>
-            <input type="text" id="q" name="q" value="{{ $search }}" class="form-control" placeholder="Title or description...">
+<form method="GET" action="{{ route('issue-reports.index') }}" class="flame-card flame-list-filters p-3 mb-3">
+    <div class="row g-3 align-items-end">
+        <div class="col-12 col-lg-4">
+            <label for="q" class="form-label small text-muted mb-1">Search</label>
+            <input type="text" id="q" name="q" value="{{ $search }}" class="form-control" placeholder="Title or description">
         </div>
-        <div class="col-12 col-md-3">
+        <div class="col-6 col-lg-2">
             <label for="status" class="form-label small text-muted mb-1">Report Status</label>
             <select id="status" name="status" class="form-select">
                 <option value="">All statuses</option>
@@ -30,7 +30,7 @@
                 @endforeach
             </select>
         </div>
-        <div class="col-12 col-md-3">
+        <div class="col-6 col-lg-2">
             <label for="severity" class="form-label small text-muted mb-1">Severity</label>
             <select id="severity" name="severity" class="form-select">
                 <option value="">All severities</option>
@@ -39,14 +39,14 @@
                 @endforeach
             </select>
         </div>
-        <div class="col-12 col-md-3">
+        <div class="col-12 col-lg-2">
             <label for="sort" class="form-label small text-muted mb-1">Sort by</label>
             <select id="sort" name="sort" class="form-select">
                 <option value="newest" {{ $sort === 'newest' ? 'selected' : '' }}>Newest first</option>
                 <option value="severity" {{ $sort === 'severity' ? 'selected' : '' }}>Highest severity first</option>
             </select>
         </div>
-        <div class="col-12 d-flex gap-2">
+        <div class="col-12 col-lg-2 d-flex gap-2">
             <button type="submit" class="btn btn-secondary flex-grow-1">Filter</button>
             @if($search !== '' || $status !== '' || $severity !== '' || $sort !== 'newest')
                 <a href="{{ route('issue-reports.index') }}" class="btn btn-outline-secondary">Reset</a>
@@ -57,7 +57,7 @@
 
 <div class="flame-card overflow-hidden">
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle flame-data-table flame-data-table--issues mb-0">
             <thead class="table-light">
                 <tr>
                     <th>Title</th>
@@ -79,7 +79,25 @@
                                 <i class="bi bi-image text-muted ms-1" title="Has photo attachment"></i>
                             @endif
                         </td>
-                        <td class="small text-muted text-nowrap">{{ $report->assetLabel() }}</td>
+                        <td>
+                            <div class="flame-asset-cell">
+                                @if($report->equipment)
+                                    <span class="flame-asset-icon" aria-hidden="true"><i class="bi bi-box-seam"></i></span>
+                                    <span>
+                                        <span class="d-block small fw-semibold text-dark">{{ $report->equipment->asset_code }} &middot; {{ $report->equipment->name }}</span>
+                                        <span class="d-block small text-muted">Equipment</span>
+                                    </span>
+                                @elseif($report->vehicle)
+                                    <span class="flame-asset-icon" aria-hidden="true"><i class="bi bi-truck"></i></span>
+                                    <span>
+                                        <span class="d-block small fw-semibold text-dark">{{ $report->vehicle->unit_code }} &middot; {{ $report->vehicle->name }}</span>
+                                        <span class="d-block small text-muted">Vehicle</span>
+                                    </span>
+                                @else
+                                    <span class="small text-muted">Unknown Asset</span>
+                                @endif
+                            </div>
+                        </td>
                         <td>
                             @if($report->severity)
                                 @php
@@ -105,11 +123,13 @@
                             @endphp
                             <span class="badge {{ $statusClass }}">{{ \App\Models\IssueReport::STATUSES[$report->report_status] ?? $report->report_status }}</span>
                         </td>
-                        <td class="small text-muted">
-                            {{ $report->submitted_at->format('M d, Y H:i') }}
+                        <td>
+                            <span class="d-block small text-dark">{{ $report->submitted_at->format('M d, Y') }}</span>
+                            <span class="d-block small text-muted">{{ $report->submitted_at->format('H:i') }}
                             @if(auth()->user()->isOfficer())
-                                <div style="font-size: 0.72rem;">by {{ $report->submitter?->displayName() }}</div>
+                                · by {{ $report->submitter?->displayName() }}
                             @endif
+                            </span>
                         </td>
                         <td class="text-end text-nowrap">
                             <a href="{{ route('issue-reports.show', $report) }}" class="btn btn-sm btn-outline-secondary">

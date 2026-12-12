@@ -3,10 +3,10 @@
 @section('title', 'Equipment')
 
 @section('content')
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+<div class="flame-page-heading d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
-        <h1 class="h3 fw-bold mb-1">Equipment</h1>
-        <p class="text-muted small mb-0">Individual serialized brigade equipment and inspection readiness.</p>
+        <h1 class="h3 fw-semibold mb-1">Equipment</h1>
+        <p class="text-muted small mb-0">Serialized brigade equipment and inspection readiness.</p>
     </div>
     @if(auth()->user()->isOfficer())
         <a href="{{ route('equipment.create') }}" class="btn btn-flame">
@@ -15,13 +15,13 @@
     @endif
 </div>
 
-<form method="GET" action="{{ route('equipment.index') }}" class="flame-card p-3 mb-3">
-    <div class="row g-2 align-items-end">
-        <div class="col-12 col-md-5">
-            <label for="q" class="form-label small text-muted mb-1">Search this list</label>
-            <input type="text" id="q" name="q" value="{{ $search }}" class="form-control" placeholder="Asset code, name, category, serial...">
+<form method="GET" action="{{ route('equipment.index') }}" class="flame-card flame-list-filters p-3 mb-3">
+    <div class="row g-3 align-items-end">
+        <div class="col-12 col-lg-5">
+            <label for="q" class="form-label small text-muted mb-1">Search</label>
+            <input type="text" id="q" name="q" value="{{ $search }}" class="form-control" placeholder="Asset code, name, category, or serial">
         </div>
-        <div class="col-6 col-md-3">
+        <div class="col-6 col-lg-3">
             <label for="condition" class="form-label small text-muted mb-1">Condition</label>
             <select id="condition" name="condition" class="form-select">
                 <option value="">All conditions</option>
@@ -30,13 +30,13 @@
                 @endforeach
             </select>
         </div>
-        <div class="col-6 col-md-2">
-            <div class="form-check mt-4">
+        <div class="col-6 col-lg-2">
+            <div class="form-check mb-2">
                 <input class="form-check-input" type="checkbox" id="archived" name="archived" value="1" {{ $showArchived ? 'checked' : '' }}>
                 <label class="form-check-label small" for="archived">Archived</label>
             </div>
         </div>
-        <div class="col-12 col-md-2 d-flex gap-2">
+        <div class="col-12 col-lg-2 d-flex gap-2">
             <button type="submit" class="btn btn-secondary flex-grow-1">Filter</button>
             @if($search !== '' || $condition !== '' || $showArchived)
                 <a href="{{ route('equipment.index') }}" class="btn btn-outline-secondary">Reset</a>
@@ -46,9 +46,9 @@
 </form>
 
 <div class="flame-card overflow-hidden">
-    <div class="px-3 py-2 border-bottom text-muted small">{{ $items->total() }} equipment record(s) found</div>
+    <div class="flame-table-meta border-bottom text-muted small">{{ $items->total() }} equipment record(s) found</div>
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle flame-data-table flame-data-table--equipment mb-0">
             <thead class="table-light">
                 <tr>
                     <th class="text-nowrap">Asset Code</th>

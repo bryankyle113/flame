@@ -3,9 +3,9 @@
 @section('title', 'Inspections')
 
 @section('content')
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+<div class="flame-page-heading d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
-        <h1 class="h3 fw-bold mb-1">Inspections</h1>
+        <h1 class="h3 fw-semibold mb-1">Inspections</h1>
         <p class="text-muted small mb-0">Scheduled, overdue, and historical equipment &amp; vehicle inspections.</p>
     </div>
     @if(auth()->user()->isOfficer())
@@ -15,7 +15,7 @@
     @endif
 </div>
 
-<div class="btn-group inspection-filter-group mb-3" role="group" aria-label="Inspection views">
+<div class="inspection-filter-group mb-3" role="group" aria-label="Inspection views">
     <a href="{{ route('inspections.index', ['filter' => 'needs_attention']) }}" class="btn btn-sm {{ $filter === 'needs_attention' ? 'btn-danger' : 'btn-outline-secondary' }}">Needs attention</a>
     <a href="{{ route('inspections.index', ['filter' => 'scheduled']) }}" class="btn btn-sm {{ $filter === 'scheduled' ? 'btn-danger' : 'btn-outline-secondary' }}">Scheduled</a>
     <a href="{{ route('inspections.index', ['filter' => 'recently_completed']) }}" class="btn btn-sm {{ $filter === 'recently_completed' ? 'btn-danger' : 'btn-outline-secondary' }}">Recently completed</a>
@@ -23,9 +23,9 @@
 </div>
 
 <div class="flame-card overflow-hidden">
-    <div class="px-3 py-2 border-bottom text-muted small">{{ $inspections->total() }} inspection record(s) found</div>
+    <div class="flame-table-meta border-bottom text-muted small">{{ $inspections->total() }} inspection record(s) found</div>
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle flame-data-table flame-data-table--inspections mb-0">
             <thead class="table-light">
                 <tr>
                     <th>Asset</th>
@@ -39,7 +39,25 @@
             <tbody>
                 @forelse($inspections as $inspection)
                     <tr>
-                        <td class="fw-semibold">{{ $inspection->assetLabel() }}</td>
+                        <td>
+                            <div class="flame-asset-cell">
+                                @if($inspection->equipment)
+                                    <span class="flame-asset-icon" aria-hidden="true"><i class="bi bi-box-seam"></i></span>
+                                    <span>
+                                        <span class="d-block small fw-semibold text-dark">{{ $inspection->equipment->asset_code }} &middot; {{ $inspection->equipment->name }}</span>
+                                        <span class="d-block small text-muted">Equipment</span>
+                                    </span>
+                                @elseif($inspection->vehicle)
+                                    <span class="flame-asset-icon" aria-hidden="true"><i class="bi bi-truck"></i></span>
+                                    <span>
+                                        <span class="d-block small fw-semibold text-dark">{{ $inspection->vehicle->unit_code }} &middot; {{ $inspection->vehicle->name }}</span>
+                                        <span class="d-block small text-muted">Vehicle</span>
+                                    </span>
+                                @else
+                                    <span class="small text-muted">Unknown Asset</span>
+                                @endif
+                            </div>
+                        </td>
                         <td class="small">{{ $inspection->scheduled_date->format('M d, Y') }}</td>
                         <td class="small text-muted">{{ $inspection->inspection_date?->format('M d, Y') ?? '—' }}</td>
                         <td>
