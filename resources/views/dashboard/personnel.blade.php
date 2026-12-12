@@ -21,12 +21,11 @@
 </aside>
 
 @include('dashboard.partials.overview-summary')
-@include('dashboard.partials.kpi-cards')
 
 <h2 class="h6 fw-bold mb-3">Quick Access</h2>
-<div class="row g-3 mb-4">
+<div class="row g-3 mb-4 dashboard-quick-access-grid">
     <div class="col-12 col-sm-6 col-xl-3">
-        <a href="{{ route('issue-reports.create') }}" class="flame-card p-3 d-flex align-items-center justify-content-between text-decoration-none text-dark">
+        <a href="{{ route('issue-reports.create') }}" class="flame-card dashboard-quick-access-card p-3 d-flex align-items-center justify-content-between text-decoration-none text-dark">
             <div class="d-flex align-items-center gap-3">
                 <span class="flame-kpi-icon"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></span>
                 <span class="fw-semibold small">Report Issue</span>
@@ -35,7 +34,7 @@
         </a>
     </div>
     <div class="col-12 col-sm-6 col-xl-3">
-        <a href="{{ route('equipment.index') }}" class="flame-card p-3 d-flex align-items-center justify-content-between text-decoration-none text-dark">
+        <a href="{{ route('equipment.index') }}" class="flame-card dashboard-quick-access-card p-3 d-flex align-items-center justify-content-between text-decoration-none text-dark">
             <div class="d-flex align-items-center gap-3">
                 <span class="flame-kpi-icon"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
                 <span class="fw-semibold small">View Equipment</span>
@@ -44,7 +43,7 @@
         </a>
     </div>
     <div class="col-12 col-sm-6 col-xl-3">
-        <a href="{{ route('vehicles.index') }}" class="flame-card p-3 d-flex align-items-center justify-content-between text-decoration-none text-dark">
+        <a href="{{ route('vehicles.index') }}" class="flame-card dashboard-quick-access-card p-3 d-flex align-items-center justify-content-between text-decoration-none text-dark">
             <div class="d-flex align-items-center gap-3">
                 <span class="flame-kpi-icon"><i class="bi bi-truck" aria-hidden="true"></i></span>
                 <span class="fw-semibold small">View Vehicles</span>
@@ -53,7 +52,7 @@
         </a>
     </div>
     <div class="col-12 col-sm-6 col-xl-3">
-        <a href="{{ route('inspections.index') }}" class="flame-card p-3 d-flex align-items-center justify-content-between text-decoration-none text-dark">
+        <a href="{{ route('inspections.index') }}" class="flame-card dashboard-quick-access-card p-3 d-flex align-items-center justify-content-between text-decoration-none text-dark">
             <div class="d-flex align-items-center gap-3">
                 <span class="flame-kpi-icon"><i class="bi bi-clipboard-check" aria-hidden="true"></i></span>
                 <span class="fw-semibold small">Inspections</span>

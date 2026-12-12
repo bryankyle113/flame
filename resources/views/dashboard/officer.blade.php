@@ -27,7 +27,6 @@
     </div>
 
     @include('dashboard.partials.overview-summary')
-    @include('dashboard.partials.kpi-cards')
 
     {{-- Recent alerts and grouped schedule --}}
     <div class="row g-3 mb-4">
