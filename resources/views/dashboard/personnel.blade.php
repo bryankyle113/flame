@@ -3,97 +3,25 @@
 @section('title', 'Personnel Dashboard')
 
 @section('content')
-<div class="mb-3">
+<div class="mb-3 dashboard-personnel-header">
     <div class="text-danger fw-semibold text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.06em;">Brigade Member Portal</div>
     <h1 class="h3 fw-bold mb-1">Welcome, {{ $user->displayName() }}</h1>
     <div class="text-muted small">{{ now()->format('l, F j, Y') }} &bull; Gaffud Fire &amp; Rescue Brigade</div>
 </div>
 
-<div class="flame-hero-banner p-4 mb-4 shadow-sm">
-    <div class="row align-items-center g-3">
-        <div class="col-12 col-md-7">
-            <div class="small opacity-75 mb-1">
-                <i class="bi bi-circle-fill text-success me-1" style="font-size: 0.55rem;"></i>
-                Operational notice
-            </div>
-            <h2 class="h5 fw-bold mb-1">Urgent safety issues must still be reported verbally</h2>
-            <p class="small opacity-75 mb-0">
-                FLAME reporting does not replace immediate verbal or established emergency communication for urgent safety concerns.
-            </p>
-        </div>
-        <div class="col-12 col-md-5 text-md-end">
-            <div class="small opacity-75">FLAME-recorded station readiness</div>
-            <div class="display-6 fw-bold mb-1">
-                {{ $stats['readiness_percent'] === null ? 'No data' : $stats['readiness_percent'].'%' }}
-            </div>
-            @if($stats['readiness_percent'] !== null)
-                <div class="progress bg-white bg-opacity-25 mb-2 ms-md-auto" style="height: 6px; max-width: 220px;">
-                    <div class="progress-bar bg-white" role="progressbar" style="width: {{ $stats['readiness_percent'] }}%;" aria-valuenow="{{ $stats['readiness_percent'] }}" aria-valuemin="0" aria-valuemax="100"></div>
-                </div>
-            @endif
-            <div class="small opacity-75 mb-2">
-                @foreach($stats['readiness_categories'] as $category)
-                    {{ $category['label'] }} {{ $category['available'] }}/{{ $category['total'] }}{{ $category['percent'] === null ? '' : ' ('.$category['percent'].'%)' }}@if(! $loop->last) &bull; @endif
-                @endforeach
-            </div>
-            <div class="small opacity-75 mb-2">Based on FLAME-recorded data only; not a readiness certification.</div>
-            <a href="{{ route('issue-reports.create') }}" class="btn btn-sm btn-light text-danger fw-semibold">
-                <i class="bi bi-exclamation-triangle me-1"></i>Report an Issue
-            </a>
-        </div>
+<aside class="dashboard-operational-notice mb-4" aria-label="Operational notice">
+    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+    <div>
+        <div class="fw-semibold small">Urgent safety issues must still be reported verbally</div>
+        <p class="small mb-0">FLAME reporting does not replace immediate verbal or established emergency communication for urgent safety concerns.</p>
     </div>
-</div>
+    <a href="{{ route('issue-reports.create') }}" class="dashboard-operational-action">
+        Report an issue <i class="bi bi-arrow-right" aria-hidden="true"></i>
+    </a>
+</aside>
 
-<div class="row g-3 mb-4">
-    <div class="col-6 col-xl-3">
-        <div class="flame-card p-3 h-100 d-flex flex-column justify-content-between">
-            <div class="d-flex justify-content-between align-items-start mb-3">
-                <span class="flame-kpi-icon"><i class="bi bi-box-seam"></i></span>
-                <a href="{{ route('equipment.index') }}" class="flame-arrow-btn" aria-label="View equipment"><i class="bi bi-arrow-right"></i></a>
-            </div>
-            <div>
-                <div class="fs-2 fw-bold lh-1 mb-1">{{ $stats['equipment_total'] }}</div>
-                <div class="fw-semibold small">Equipment</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-6 col-xl-3">
-        <div class="flame-card p-3 h-100 d-flex flex-column justify-content-between">
-            <div class="d-flex justify-content-between align-items-start mb-3">
-                <span class="flame-kpi-icon"><i class="bi bi-people"></i></span>
-                <a href="{{ route('personnel.index') }}" class="flame-arrow-btn" aria-label="View personnel"><i class="bi bi-arrow-right"></i></a>
-            </div>
-            <div>
-                <div class="fs-2 fw-bold lh-1 mb-1">{{ $stats['personnel_total'] }}</div>
-                <div class="fw-semibold small">Personnel</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-6 col-xl-3">
-        <div class="flame-card p-3 h-100 d-flex flex-column justify-content-between">
-            <div class="d-flex justify-content-between align-items-start mb-3">
-                <span class="flame-kpi-icon"><i class="bi bi-truck"></i></span>
-                <a href="{{ route('vehicles.index') }}" class="flame-arrow-btn" aria-label="View vehicles"><i class="bi bi-arrow-right"></i></a>
-            </div>
-            <div>
-                <div class="fs-2 fw-bold lh-1 mb-1">{{ $stats['vehicles_total'] }}</div>
-                <div class="fw-semibold small">Vehicles</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-6 col-xl-3">
-        <div class="flame-card p-3 h-100 d-flex flex-column justify-content-between">
-            <div class="d-flex justify-content-between align-items-start mb-3">
-                <span class="flame-kpi-icon"><i class="bi bi-layers"></i></span>
-                <a href="{{ route('supplies.index') }}" class="flame-arrow-btn" aria-label="View supplies"><i class="bi bi-arrow-right"></i></a>
-            </div>
-            <div>
-                <div class="fs-2 fw-bold lh-1 mb-1">{{ $stats['supplies_total'] }}</div>
-                <div class="fw-semibold small">Supplies</div>
-            </div>
-        </div>
-    </div>
-</div>
+@include('dashboard.partials.overview-summary')
+@include('dashboard.partials.kpi-cards')
 
 <h2 class="h6 fw-bold mb-3">Quick Access</h2>
 <div class="row g-3 mb-4">

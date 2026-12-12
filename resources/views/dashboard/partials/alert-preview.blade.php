@@ -2,7 +2,7 @@
     $alertCount = $alertGroups->sum('count');
 @endphp
 
-<div class="flame-card dashboard-preview-card dashboard-recent-alerts-card p-3 h-100" data-dashboard-filter-panel="alerts">
+<div id="dashboard-alerts" class="flame-card dashboard-preview-card dashboard-recent-alerts-card p-3 h-100" tabindex="-1" data-dashboard-filter-panel="alerts">
     <div class="dashboard-preview-heading mb-3">
         <h2 class="h6 fw-semibold mb-1">Recent alerts</h2>
         <p class="small text-muted mb-0">Inspections, issue reports and stock needing attention.</p>
