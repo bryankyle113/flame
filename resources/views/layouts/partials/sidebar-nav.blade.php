@@ -1,11 +1,11 @@
-<div class="mb-3 px-2">
+<div class="flame-sidebar-brand mb-3 px-2">
     <a href="{{ route('dashboard') }}" class="text-decoration-none d-flex align-items-center gap-2">
-        <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-danger text-white" style="width: 32px; height: 32px;">
+        <span class="flame-brand-mark d-inline-flex align-items-center justify-content-center rounded-3 bg-danger text-white">
             <i class="bi bi-fire"></i>
         </span>
-        <span class="fw-bold fs-5 text-dark">FLAME</span>
+        <span class="fw-semibold fs-5 text-dark">FLAME</span>
     </a>
-    <div class="text-muted mt-2" style="font-size: 0.7rem; letter-spacing: 0.05em;">GAFFUD BRIGADE &bull; VOLUNTEER</div>
+    <div class="flame-sidebar-caption text-muted mt-2">Gaffud Brigade &bull; Volunteer</div>
 </div>
 
 <nav class="d-flex flex-column gap-1 flex-grow-1">
@@ -60,7 +60,7 @@
     @endif
 </nav>
 
-<div class="pt-3 border-top mt-3">
+<div class="flame-sidebar-footer pt-3 border-top mt-3">
     <form method="POST" action="{{ route('logout') }}" class="m-0">
         @csrf
         <button type="submit" class="flame-nav-link w-100 border-0 bg-transparent text-start">
@@ -68,7 +68,7 @@
             <span>Sign out</span>
         </button>
     </form>
-    <div class="px-2 mt-2 text-muted" style="font-size: 0.72rem;">
+    <div class="flame-sidebar-meta px-2 mt-2 text-muted">
         FLAME v1.0<br>Station Management
     </div>
 </div>
