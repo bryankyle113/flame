@@ -226,6 +226,9 @@ class InventoryAndAlertsTest extends TestCase
 
         $response->assertOk()
             ->assertSeeText('Station readiness')
+            ->assertSee('dashboard-alert-summary', false)
+            ->assertSee('dashboard-readiness-card', false)
+            ->assertSee('dashboard-kpi-grid', false)
             ->assertSeeText('50%')
             ->assertSeeText('Equipment')
             ->assertSeeText('1 / 3')
@@ -341,9 +344,9 @@ class InventoryAndAlertsTest extends TestCase
         $response = $this->actingAs($this->officer)->get(route('dashboard'));
         $response->assertOk()
             ->assertSee('6 open alerts need attention')
-            ->assertSee('1 overdue inspection')
-            ->assertSee('1 low-stock supply')
-            ->assertSee('4 pending issue reports')
+            ->assertSeeText('1 overdue inspection')
+            ->assertSeeText('1 low-stock supply')
+            ->assertSeeText('4 pending issue reports')
             ->assertSee('View all 4 reports')
             ->assertSee(route('issue-reports.show', $reports[0]))
             ->assertDontSee('Dashboard report 4')
@@ -429,6 +432,11 @@ class InventoryAndAlertsTest extends TestCase
 
         $response = $this->actingAs($this->personnel)->get(route('dashboard'));
         $response->assertOk()
+            ->assertSee('dashboard-alert-summary', false)
+            ->assertSee('dashboard-readiness-card', false)
+            ->assertSee('dashboard-kpi-grid', false)
+            ->assertSeeText('Station readiness')
+            ->assertSeeText('Based on FLAME-recorded data only; not a readiness certification.')
             ->assertSee('My submitted report')
             ->assertDontSee('Another member report')
             ->assertSee(route('issue-reports.show', $ownReport))
