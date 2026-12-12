@@ -12,18 +12,18 @@
 
     @vite(['resources/scss/app.scss', 'resources/js/app.js'])
 </head>
-<body>
+<body class="flame-body">
 @auth
     <div class="flame-shell">
         @php($unreadNotificationCount = \App\Models\InAppNotification::where('user_id', auth()->id())->whereNull('read_at')->count())
 
         {{-- Desktop Sidebar --}}
-        <aside class="flame-sidebar d-none d-lg-flex p-3">
+        <aside class="flame-sidebar d-none d-lg-flex">
             @include('layouts.partials.sidebar-nav')
         </aside>
 
         {{-- Mobile Offcanvas Sidebar --}}
-        <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel" style="width: 260px;">
+        <div class="offcanvas offcanvas-start flame-mobile-sidebar" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel">
             <div class="offcanvas-header border-bottom">
                 <span class="fw-bold text-danger d-flex align-items-center gap-2" id="mobileSidebarLabel">
                     <i class="bi bi-fire"></i> FLAME
@@ -76,7 +76,7 @@
 
                     <div class="flame-header-profile d-flex align-items-center gap-3">
                         <div class="d-flex align-items-center gap-2">
-                            <div class="rounded-circle bg-danger-subtle text-danger fw-bold d-flex align-items-center justify-content-center" style="width: 36px; height: 36px; font-size: 0.85rem;">
+                            <div class="flame-profile-avatar rounded-circle bg-danger-subtle text-danger fw-semibold d-flex align-items-center justify-content-center" role="img" aria-label="Signed in as {{ auth()->user()->displayName() }}">
                                 {{ strtoupper(substr(auth()->user()->displayName(), 0, 2)) }}
                             </div>
                             <div class="d-none d-lg-block lh-sm">
@@ -93,7 +93,7 @@
                 </div>
             </header>
 
-            <main class="p-3 p-lg-4 flex-grow-1">
+            <main class="flame-main flex-grow-1">
                 @if(session('status'))
                     <div class="alert alert-success alert-dismissible fade show" role="alert">
                         {{ session('status') }}
@@ -115,14 +115,14 @@
                 @yield('content')
             </main>
 
-            <footer class="bg-white border-top py-2 px-4 text-muted small d-flex justify-content-between">
+            <footer class="flame-footer bg-white border-top py-2 px-4 text-muted small d-flex justify-content-between">
                 <span>FLAME &mdash; Gaffud Fire and Rescue Volunteer Brigade</span>
                 <span>v1.0</span>
             </footer>
         </div>
     </div>
 @else
-    <main class="container py-4 min-vh-100 d-flex flex-column justify-content-center">
+    <main class="container py-4 min-vh-100 d-flex flex-column justify-content-center flame-auth-content">
         @if(session('status'))
             <div class="alert alert-success alert-dismissible fade show mx-auto" style="max-width: 420px; width: 100%;" role="alert">
                 {{ session('status') }}
