@@ -1,4 +1,4 @@
-<div class="row g-3 mb-4 dashboard-kpi-grid">
+<div class="row g-2 g-xl-3 mt-2 dashboard-kpi-grid">
     <div class="col-6 col-xl-3">
         <div class="flame-card dashboard-kpi-card p-3 h-100 d-flex flex-column justify-content-between">
             <div class="d-flex justify-content-between align-items-start mb-3">
