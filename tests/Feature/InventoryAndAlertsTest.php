@@ -231,7 +231,8 @@ class InventoryAndAlertsTest extends TestCase
             ->assertSee('dashboard-readiness-status', false)
             ->assertSee('dashboard-readiness-footer', false)
             ->assertSee('dashboard-kpi-grid', false)
-            ->assertSee('col-lg-9 dashboard-overview-main', false)
+            ->assertSee('dashboard-overview-row', false)
+            ->assertSee('--readiness-percent: 50', false)
             ->assertSeeText('50%')
             ->assertSeeText('Equipment')
             ->assertSeeText('1/3')
@@ -347,6 +348,10 @@ class InventoryAndAlertsTest extends TestCase
         $response = $this->actingAs($this->officer)->get(route('dashboard'));
         $response->assertOk()
             ->assertSee('6 open alerts need attention')
+            ->assertSeeText('Schedule Inspection')
+            ->assertSee(route('inspections.create'), false)
+            ->assertSeeText('New Maintenance')
+            ->assertSee(route('maintenance.create'), false)
             ->assertSeeText('1 overdue inspection')
             ->assertSeeText('1 low-stock supply')
             ->assertSeeText('4 pending issue reports')
@@ -440,15 +445,25 @@ class InventoryAndAlertsTest extends TestCase
             ->assertSee('dashboard-readiness-status', false)
             ->assertSee('dashboard-readiness-footer', false)
             ->assertSee('dashboard-kpi-grid', false)
-            ->assertSee('col-lg-9 dashboard-overview-main', false)
+            ->assertSee('dashboard-overview-row', false)
             ->assertSeeText('Station Readiness')
             ->assertSeeText('Based on FLAME-recorded data only; not a readiness certification.')
-            ->assertSeeText('Quick Access')
-            ->assertSee('dashboard-quick-access-grid', false)
             ->assertSeeText('Report Issue')
-            ->assertSeeText('View Equipment')
-            ->assertSeeText('View Vehicles')
-            ->assertSeeText('Inspections')
+            ->assertSeeText('Schedule Inspection')
+            ->assertSeeText('New Maintenance')
+            ->assertSeeText('Stock Ledger')
+            ->assertSee('officer-dashboard-actions', false)
+            ->assertDontSee('dashboard-quick-access-card', false)
+            ->assertSee(route('inspections.index'), false)
+            ->assertSee(route('maintenance.index'), false)
+            ->assertSee(route('supplies.transactions'), false)
+            ->assertDontSee(route('inspections.create'), false)
+            ->assertDontSee(route('maintenance.create'), false)
+            ->assertSeeText('Good')
+            ->assertSeeText('Attention')
+            ->assertSeeText('Available / On duty:')
+            ->assertSeeText('Available:')
+            ->assertSeeText('Low stock:')
             ->assertSee('My submitted report')
             ->assertDontSee('Another member report')
             ->assertSee(route('issue-reports.show', $ownReport))
@@ -462,11 +477,13 @@ class InventoryAndAlertsTest extends TestCase
             ->assertSee($secondDate->format('l, M j'));
 
         $html = $response->getContent();
-        $quickAccessPosition = strpos($html, 'Quick Access');
+        $quickActionsPosition = strpos($html, 'officer-dashboard-actions');
         $alertsPosition = strpos($html, 'Recent alerts');
         $schedulePosition = strpos($html, 'Upcoming schedule');
-        $this->assertLessThan($alertsPosition, $quickAccessPosition);
-        $this->assertLessThan($schedulePosition, $quickAccessPosition);
+        $this->assertSame(4, substr_count($html, 'dashboard-kpi-card'));
+        $this->assertSame(1, substr_count($html, 'officer-dashboard-actions'));
+        $this->assertLessThan($alertsPosition, $quickActionsPosition);
+        $this->assertLessThan($schedulePosition, $quickActionsPosition);
         $this->assertSame(1, substr_count($html, $firstDate->format('l, M j')));
     }
 }

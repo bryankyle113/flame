@@ -3,10 +3,13 @@
 @section('title', 'Personnel Dashboard')
 
 @section('content')
-<div class="mb-3 dashboard-personnel-header">
-    <div class="text-danger fw-semibold text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.06em;">Brigade Member Portal</div>
-    <h1 class="h3 fw-bold mb-1">Welcome, {{ $user->displayName() }}</h1>
-    <div class="text-muted small">{{ now()->format('l, F j, Y') }} &bull; Gaffud Fire &amp; Rescue Brigade</div>
+<div class="officer-dashboard-header dashboard-personnel-header d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <div class="text-danger fw-semibold text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.06em;">Brigade Member Portal</div>
+        <h1 class="h3 fw-bold mb-1">Welcome, {{ $user->displayName() }}</h1>
+        <div class="text-muted small">{{ now()->format('l, F j, Y') }} &bull; Gaffud Fire &amp; Rescue Brigade</div>
+    </div>
+    @include('dashboard.partials.quick-actions')
 </div>
 
 <aside class="dashboard-operational-notice mb-4" aria-label="Operational notice">
@@ -15,52 +18,9 @@
         <div class="fw-semibold small">Urgent safety issues must still be reported verbally</div>
         <p class="small mb-0">FLAME reporting does not replace immediate verbal or established emergency communication for urgent safety concerns.</p>
     </div>
-    <a href="{{ route('issue-reports.create') }}" class="dashboard-operational-action">
-        Report an issue <i class="bi bi-arrow-right" aria-hidden="true"></i>
-    </a>
 </aside>
 
 @include('dashboard.partials.overview-summary')
-
-<h2 class="h6 fw-bold mb-3">Quick Access</h2>
-<div class="row g-3 mb-4 dashboard-quick-access-grid">
-    <div class="col-12 col-sm-6 col-xl-3">
-        <a href="{{ route('issue-reports.create') }}" class="flame-card dashboard-quick-access-card p-3 d-flex align-items-center justify-content-between text-decoration-none text-dark">
-            <div class="d-flex align-items-center gap-3">
-                <span class="flame-kpi-icon"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></span>
-                <span class="fw-semibold small">Report Issue</span>
-            </div>
-            <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
-        </a>
-    </div>
-    <div class="col-12 col-sm-6 col-xl-3">
-        <a href="{{ route('equipment.index') }}" class="flame-card dashboard-quick-access-card p-3 d-flex align-items-center justify-content-between text-decoration-none text-dark">
-            <div class="d-flex align-items-center gap-3">
-                <span class="flame-kpi-icon"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
-                <span class="fw-semibold small">View Equipment</span>
-            </div>
-            <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
-        </a>
-    </div>
-    <div class="col-12 col-sm-6 col-xl-3">
-        <a href="{{ route('vehicles.index') }}" class="flame-card dashboard-quick-access-card p-3 d-flex align-items-center justify-content-between text-decoration-none text-dark">
-            <div class="d-flex align-items-center gap-3">
-                <span class="flame-kpi-icon"><i class="bi bi-truck" aria-hidden="true"></i></span>
-                <span class="fw-semibold small">View Vehicles</span>
-            </div>
-            <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
-        </a>
-    </div>
-    <div class="col-12 col-sm-6 col-xl-3">
-        <a href="{{ route('inspections.index') }}" class="flame-card dashboard-quick-access-card p-3 d-flex align-items-center justify-content-between text-decoration-none text-dark">
-            <div class="d-flex align-items-center gap-3">
-                <span class="flame-kpi-icon"><i class="bi bi-clipboard-check" aria-hidden="true"></i></span>
-                <span class="fw-semibold small">Inspections</span>
-            </div>
-            <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
-        </a>
-    </div>
-</div>
 
 <div class="row g-3 mb-4">
     <div class="col-12 col-lg-7">
